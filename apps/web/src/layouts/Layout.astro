@@ -10,12 +10,15 @@ interface Props {
   image?: string;
   /** og:type, e.g. "product" on product pages. */
   ogType?: string;
+  /** Keep this page out of search results (404 page). Also drops the canonical. */
+  noindex?: boolean;
 }
 
 const { 
   title = "Pussy Inferno | Hand-Painted Wearable Art", 
   description = "Unique, hand-painted apparel drops and custom statement pieces.",
   ogType = "website",
+  noindex = false,
 } = Astro.props;
 const pageImage = Astro.props.image;
 // Fallback share image so every page has an absolute og:image.
@@ -82,13 +85,13 @@ const navLinks = [
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:site_name" content="Pussy Inferno" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content={pageImage ? "summary_large_image" : "summary"} />
     <meta name="twitter:title" content={title} />
