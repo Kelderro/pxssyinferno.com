@@ -107,6 +107,17 @@ See `PAYMENTS-SETUP.md` — enable Card / Apple Pay / Google Pay in Stripe, veri
 your sending domain in Resend. Apple Pay/Google Pay need no domain file because
 checkout is Stripe-hosted.
 
+## Security headers
+`public/_headers` sets HSTS, `X-Frame-Options`/`frame-ancestors`, `nosniff`,
+`Referrer-Policy`, COOP and `Permissions-Policy` on every response. The
+script/style Content-Security-Policy is a per-page `<meta>` that Astro generates
+from `security.csp` in `astro.config.mjs`. When you add a third-party script,
+font, image host or iframe, allow it there, or the browser blocks it. Don't use
+`define:vars` scripts or inline `style=""` attributes, because the CSP blocks both.
+
+Check the headers on a deploy with `curl -sI https://pxssyinferno-com.pages.dev/`
+or [securityheaders.com](https://securityheaders.com).
+
 ## Redeploys
 Every push to the connected branch rebuilds and redeploys. Changing a secret
 requires a new deployment to take effect (Deployments → Retry, or push a commit).
