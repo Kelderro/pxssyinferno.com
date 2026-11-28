@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import CardPrice from '../../components/CardPrice.astro'
 import { sanityClient } from '../../lib/sanity'
-import { cardImage } from '../../lib/images'
+import { cardImage, cardLoading } from '../../lib/images'
 import {
   PRODUCT_FIELDS,
   isOnSale,
@@ -76,7 +76,7 @@ const label = categoryLabel(category)
       </p>
     ) : (
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {products.map((item) => {
+        {products.map((item, idx) => {
           // Currencies this piece is on sale in (SALE badge per currency)
           const saleIn = CURRENCIES.filter((c) => hasPriceIn(item, c) && isOnSale(item, c))
           const soldOut = isSoldOut(item)
@@ -103,7 +103,7 @@ const label = categoryLabel(category)
                   <img
                     {...cardImage(item.mainImage)}
                     alt={item.title}
-                    loading="lazy"
+                    {...cardLoading(idx)}
                     class={`w-full h-full object-cover transition-all duration-500 ${
                       item.hoverImage ? 'group-hover:opacity-0 scale-100' : 'group-hover:scale-105'
                     }`}

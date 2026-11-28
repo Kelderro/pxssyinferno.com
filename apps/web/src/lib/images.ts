@@ -96,6 +96,17 @@ export const WIDTHS = {
 export const cardImage = (image: unknown) =>
   responsiveImage(image, { widths: WIDTHS.card, sizes: SIZES.card, square: true })
 
+/**
+ * Loading hints for the n-th product card in a grid. The first row (up to 3
+ * cards at lg) is usually above the fold and holds the page's largest image,
+ * so it loads eagerly, with the very first card at high priority; the rest
+ * stay lazy.
+ */
+export function cardLoading(index: number) {
+  if (index >= 3) return { loading: 'lazy' as const }
+  return { loading: 'eager' as const, fetchpriority: index === 0 ? ('high' as const) : ('auto' as const) }
+}
+
 /** Square main image on the product page. */
 export const productImage = (image: unknown) =>
   responsiveImage(image, { widths: WIDTHS.productMain, sizes: SIZES.productMain, square: true })
