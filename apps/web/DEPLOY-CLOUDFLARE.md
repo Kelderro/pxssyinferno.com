@@ -40,6 +40,7 @@ below MUST be set here or the build can't fetch products.
 PUBLIC_SANITY_PROJECT_ID = whp8gyuq
 PUBLIC_SANITY_DATASET     = production
 PUBLIC_SANITY_API_VERSION = 2026-03-01
+PUBLIC_TURNSTILE_SITE_KEY = 0x4AAA...   (form bot check; see PAYMENTS-SETUP.md, "Bot protection")
 ```
 
 **Runtime secrets (the Functions read these — mark as "Encrypt"):**
@@ -48,6 +49,7 @@ STRIPE_SECRET_KEY   = sk_test_...        (swap to sk_live_ when going live)
 STRIPE_WEBHOOK_SECRET = whsec_...       (Stripe webhook endpoint, see PAYMENTS-SETUP.md)
 SANITY_WRITE_TOKEN  = sk...              (Sanity Editor token, for the stock webhook)
 RESEND_API_KEY      = re_...
+TURNSTILE_SECRET_KEY = 0x4AAA...       (form bot check; set with PUBLIC_TURNSTILE_SITE_KEY)
 CONTACT_TO_EMAIL    = info@kelderro.nl
 CONTACT_FROM_EMAIL  = shop@pxssyinferno.com   (verified Resend sender domain)
 ```

@@ -6,7 +6,11 @@
  *   RESEND_API_KEY      (secret) re_...
  *   CONTACT_TO_EMAIL    where enquiries are delivered, e.g. info@kelderro.nl
  *   CONTACT_FROM_EMAIL  a verified Resend sender on your domain, e.g. shop@pxssyinferno.com
+ * Optional env:
+ *   TURNSTILE_SECRET_KEY  (secret) when set, a valid Turnstile token is required
  */
+
+import { verifyTurnstile, TURNSTILE_FAILED_MESSAGE } from '../../server/turnstile.js'
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } })
@@ -54,6 +58,11 @@ export async function onRequestPost({ request, env }) {
 
   // Honeypot: real users never fill this hidden field.
   if (data?.company) return json({ ok: true })
+
+  // Bot check (Cloudflare Turnstile), before any email goes out.
+  if (!(await verifyTurnstile(env, data?.turnstileToken, request.headers.get('CF-Connecting-IP')))) {
+    return json({ error: TURNSTILE_FAILED_MESSAGE }, 400)
+  }
 
   const name = String(data?.name || '').trim()
   const email = String(data?.email || '').trim()

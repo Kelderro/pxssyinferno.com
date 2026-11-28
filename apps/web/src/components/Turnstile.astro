@@ -1,0 +1,19 @@
+---
+/**
+ * Cloudflare Turnstile widget for the contact and custom-request forms.
+ * Place it inside the <form>: the widget adds a hidden "cf-turnstile-response"
+ * input that the form scripts send along as `turnstileToken`.
+ *
+ * Renders nothing until PUBLIC_TURNSTILE_SITE_KEY is set at build time, so the
+ * forms keep working during setup (the server skips the check until its
+ * TURNSTILE_SECRET_KEY is set too).
+ */
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
+---
+
+{siteKey && (
+  <>
+    <div class="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-size="flexible"></div>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  </>
+)}

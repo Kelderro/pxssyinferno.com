@@ -6,7 +6,11 @@
  *
  * Required env (same as /api/contact):
  *   RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL
+ * Optional env:
+ *   TURNSTILE_SECRET_KEY  (secret) when set, a valid Turnstile token is required
  */
+
+import { verifyTurnstile, TURNSTILE_FAILED_MESSAGE } from '../../server/turnstile.js'
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } })
@@ -64,6 +68,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (data?.company) return json({ ok: true }) // honeypot
+
+  // Bot check (Cloudflare Turnstile), before any email goes out.
+  if (!(await verifyTurnstile(env, data?.turnstileToken, request.headers.get('CF-Connecting-IP')))) {
+    return json({ error: TURNSTILE_FAILED_MESSAGE }, 400)
+  }
 
   const name = String(data?.name || '').trim()
   const email = String(data?.email || '').trim()
