@@ -1,19 +1,19 @@
 ---
 import type { TypeProps } from '@portabletext/astro/types'
-import { urlFor } from '../lib/sanity'
+import { contentImage } from '../lib/images'
 
 export type Props = TypeProps
 
 const { node } = Astro.props
-const src = urlFor(node).width(1200).format('webp').url()
+const img = contentImage(node)
 const alt: string = node.alt || ''
 ---
 
 <figure class="my-8">
   <img
-    src={src}
+    {...img}
     alt={alt}
-    class="w-full border border-brand-border"
+    class="w-full h-auto border border-brand-border"
     loading="lazy"
   />
   {alt && (

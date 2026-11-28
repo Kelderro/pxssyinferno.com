@@ -20,6 +20,7 @@ import {
   type Product,
 } from '../../lib/catalog'
 import { productJsonLd, jsonLdScript } from '../../lib/structured-data'
+import { productImage, thumbnailImage } from '../../lib/images'
 
 // 1. Generate static routes for all products at build time (SSG)
 export async function getStaticPaths() {
@@ -82,11 +83,13 @@ const basePrices = { eur: basePrice(product, 'eur'), gbp: basePrice(product, 'gb
 // Can this piece be bought / requested in each currency?
 const availableIn = { eur: hasPriceIn(product, 'eur'), gbp: hasPriceIn(product, 'gbp') }
 
-// Pre-build image URL for the client-side cart script
+// Cart line image: shown at 64px in the drawer, so a 2x square is enough
 const mainImageUrl =
   product.images && product.images.length > 0
-    ? urlFor(product.images[0]).width(800).format('webp').url()
+    ? urlFor(product.images[0]).width(128).height(128).fit('crop').auto('format').url()
     : ''
+// Responsive main image, one per gallery photo (the thumbnails swap between them)
+const gallery = (product.images || []).map((img: any) => productImage(img))
 
 // Open Graph share image (absolute https URL from Sanity CDN)
 const ogImage =
@@ -152,8 +155,9 @@ const productMeta = {
           {product.images && product.images.length > 0 ? (
             <img
               id="main-product-image"
-              src={urlFor(product.images[0]).width(1200).format('webp').url()}
+              {...gallery[0]}
               alt={product.title}
+              fetchpriority="high"
               class="w-full h-full object-cover transition-opacity duration-300"
             />
           ) : (
@@ -168,11 +172,14 @@ const productMeta = {
             {product.images.map((img: any, idx: number) => (
               <button
                 class="thumbnail-btn flex-shrink-0 w-20 h-20 bg-brand-card border border-brand-border focus:border-brand-red hover:border-brand-red transition overflow-hidden"
-                data-img-url={urlFor(img).width(1200).format('webp').url()}
+                data-src={gallery[idx].src}
+                data-srcset={gallery[idx].srcset}
+                aria-label={`Show photo ${idx + 1}`}
               >
                 <img
-                  src={urlFor(img).width(200).height(200).format('webp').url()}
-                  alt={`Thumbnail ${idx + 1}`}
+                  {...thumbnailImage(img, 80)}
+                  alt=""
+                  loading="lazy"
                   class="w-full h-full object-cover pointer-events-none"
                 />
               </button>
@@ -480,8 +487,11 @@ const productMeta = {
   const mainImage = document.getElementById('main-product-image')
   document.querySelectorAll('.thumbnail-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const newSrc = btn.getAttribute('data-img-url')
-      if (mainImage && newSrc) mainImage.src = newSrc
+      const newSrc = btn.getAttribute('data-src')
+      if (!mainImage || !newSrc) return
+      // With srcset present the browser ignores src changes, so swap both.
+      mainImage.srcset = btn.getAttribute('data-srcset') || ''
+      mainImage.src = newSrc
     })
   })
 

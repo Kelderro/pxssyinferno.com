@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import CardPrice from '../components/CardPrice.astro'
-import { sanityClient, urlFor } from '../lib/sanity'
+import { sanityClient } from '../lib/sanity'
+import { cardImage } from '../lib/images'
 import {
   PRODUCT_FIELDS,
   priceFrom,
@@ -129,7 +130,7 @@ const priceStep = 1
             <div class="relative aspect-square overflow-hidden bg-black">
               {item.mainImage ? (
                 <img
-                  src={urlFor(item.mainImage).width(700).height(700).format('webp').url()}
+                  {...cardImage(item.mainImage)}
                   alt={item.title}
                   loading="lazy"
                   class={`w-full h-full object-cover transition-all duration-500 ${
@@ -141,7 +142,7 @@ const priceStep = 1
               )}
               {item.hoverImage && (
                 <img
-                  src={urlFor(item.hoverImage).width(700).height(700).format('webp').url()}
+                  {...cardImage(item.hoverImage)}
                   alt={`${item.title} preview`}
                   loading="lazy"
                   class="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"

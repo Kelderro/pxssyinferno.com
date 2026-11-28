@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import { sanityClient, urlFor } from '../lib/sanity'
+import { sanityClient } from '../lib/sanity'
+import { contentImage } from '../lib/images'
 import { PortableText } from '@portabletext/astro'
 import SanityImage from '../components/SanityImage.astro'
 
@@ -8,9 +9,7 @@ const about = await sanityClient.fetch(`
   *[_type == "about" && _id == "aboutPage"][0] { title, heroImage, content }
 `)
 
-const heroUrl = about?.heroImage
-  ? urlFor(about.heroImage).width(1600).format('webp').url()
-  : ''
+const hero = about?.heroImage ? contentImage(about.heroImage) : null
 ---
 
 <Layout title={`${about?.title || 'About'} | Pussy Inferno`}>
@@ -24,9 +23,9 @@ const heroUrl = about?.heroImage
       </h1>
     </div>
 
-    {heroUrl && (
+    {hero && (
       <div class="mb-10 border border-brand-border overflow-hidden">
-        <img src={heroUrl} alt={about?.title || 'About'} class="w-full object-cover" />
+        <img {...hero} alt={about?.title || 'About'} class="w-full h-auto object-cover" fetchpriority="high" />
       </div>
     )}
 
