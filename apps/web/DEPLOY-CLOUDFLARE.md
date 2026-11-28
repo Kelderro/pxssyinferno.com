@@ -107,6 +107,26 @@ See `PAYMENTS-SETUP.md` — enable Card / Apple Pay / Google Pay in Stripe, veri
 your sending domain in Resend. Apple Pay/Google Pay need no domain file because
 checkout is Stripe-hosted.
 
+## Security headers
+`public/_headers` sets HSTS, `X-Frame-Options`/`frame-ancestors`, `nosniff`,
+`Referrer-Policy`, COOP and `Permissions-Policy` on every response. The
+script/style Content-Security-Policy is a per-page `<meta>` that Astro generates
+from `security.csp` in `astro.config.mjs`. When you add a third-party script,
+font, image host or iframe, allow it there, or the browser blocks it. Don't use
+`define:vars` scripts or inline `style=""` attributes, because the CSP blocks both.
+
+CI checks the headers on every commit. The **Security headers** job waits for
+the commit's Cloudflare Pages deployment and runs
+`scripts/check-security-headers.mjs` against it, which fails when a header is
+missing or differs from `public/_headers`. Run the same check by hand with
+`node scripts/check-security-headers.mjs https://pxssyinferno-com.pages.dev/ --exact`.
+
+Configure these headers in `_headers` only, not in the Cloudflare dashboard
+(Transform Rules, Managed Transforms or the zone's HSTS setting). A dashboard
+rule would override the file without review. After the custom domain cutover,
+the zone settings (DNS, redirects, rules for hostnames that Pages doesn't serve)
+can be managed as code with OpenTofu, the way kelderro.nl does in `infra/`.
+
 ## Redeploys
 Every push to the connected branch rebuilds and redeploys. Changing a secret
 requires a new deployment to take effect (Deployments → Retry, or push a commit).

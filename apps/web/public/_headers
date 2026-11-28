@@ -1,0 +1,37 @@
+# Security headers for every response served by Cloudflare Pages
+# (https://developers.cloudflare.com/pages/configuration/headers/): pages,
+# assets and the /api/* functions. Versioned and reviewed like code instead of
+# configured in the Cloudflare dashboard. CI compares the headers of each
+# preview deployment with this file (scripts/check-security-headers.mjs).
+#
+# Content-Security-Policy: the script-src and style-src hashes differ per page,
+# so Astro emits that policy as a <meta> tag in every page (security.csp in
+# astro.config.mjs). Browsers enforce every policy they receive, so this
+# header must not set default-src, script-src or style-src: it would block the
+# hashed inline scripts. It only adds what applies to every response (also
+# JSON and images, which have no <meta>), and frame-ancestors, which a <meta>
+# tag cannot set.
+#
+# Strict-Transport-Security: 2 years, subdomains included. "preload" only has
+# an effect once the domain is submitted to hstspreload.org; check first that
+# every pxssyinferno.com subdomain serves HTTPS.
+#
+# Referrer-Policy: other sites see only the origin, not the full URL, so a shop
+# link still shows up as coming from this site.
+#
+# Deliberately not set:
+# - Expect-CT: obsolete; browsers no longer enforce Certificate Transparency
+#   through this header.
+# - X-XSS-Protection: deprecated. The legacy XSS filter it enabled could be
+#   abused, and the Content-Security-Policy replaces it.
+# - Access-Control-Allow-Origin: Pages' default applies. The /api/* functions
+#   are only called from this site.
+
+/*
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: geolocation=(), midi=(), sync-xhr=(), microphone=(), camera=(), magnetometer=(), gyroscope=(), usb=(), fullscreen=(self), payment=()
