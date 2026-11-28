@@ -112,3 +112,58 @@ jobs:
         run: pnpm --filter web test:e2e
         env:
           PLAYWRIGHT_BASE_URL: 'http://localhost:4322'
+
+  # ── Layer 4: Security headers on the real deployment ──────────────────────
+  # public/_headers only takes effect on Cloudflare Pages, so check it there.
+  # Pages' Git integration builds every commit (pull requests, Dependabot and
+  # main) and reports it as the "Cloudflare Pages" check run; its summary
+  # holds the commit's own deployment URL. That deployment only gets the
+  # headers from public/_headers, so they must match the file exactly.
+  # Fork pull requests get no Pages build, so the job is skipped for them.
+  security-headers:
+    name: Security headers
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.22.1'
+
+      - name: Find the Cloudflare Pages deployment for this commit
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          check_run() {
+            gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs?check_name=Cloudflare%20Pages" \
+              --jq "[.check_runs[] | select(.app.slug == \"cloudflare-workers-and-pages\")] | first // empty | $1"
+          }
+          # Wait up to 20 minutes for Pages to build the commit.
+          for _ in $(seq 40); do
+            status=$(check_run .status)
+            [ "$status" = completed ] && break
+            echo "Cloudflare Pages check: ${status:-not started yet}. Waiting..."
+            sleep 30
+          done
+          if [ "$status" != completed ]; then
+            echo "::error::The Cloudflare Pages check did not complete for $HEAD_SHA."
+            exit 1
+          fi
+          conclusion=$(check_run .conclusion)
+          if [ "$conclusion" != success ]; then
+            echo "::error::The Cloudflare Pages build concluded: $conclusion."
+            exit 1
+          fi
+          # The commit's own deployment URL, not the branch alias.
+          url=$(check_run '.output.summary | capture("(?s)<strong>Preview URL:</strong>.*?(?<u>https://[a-z0-9.-]+[.]pages[.]dev)").u')
+          echo "Cloudflare Pages deployment: $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Check security headers
+        run: node apps/web/scripts/check-security-headers.mjs "${{ steps.pages.outputs.url }}" --exact

@@ -115,8 +115,17 @@ from `security.csp` in `astro.config.mjs`. When you add a third-party script,
 font, image host or iframe, allow it there, or the browser blocks it. Don't use
 `define:vars` scripts or inline `style=""` attributes, because the CSP blocks both.
 
-Check the headers on a deploy with `curl -sI https://pxssyinferno-com.pages.dev/`
-or [securityheaders.com](https://securityheaders.com).
+CI checks the headers on every commit. The **Security headers** job waits for
+the commit's Cloudflare Pages deployment and runs
+`scripts/check-security-headers.mjs` against it, which fails when a header is
+missing or differs from `public/_headers`. Run the same check by hand with
+`node scripts/check-security-headers.mjs https://pxssyinferno-com.pages.dev/ --exact`.
+
+Configure these headers in `_headers` only, not in the Cloudflare dashboard
+(Transform Rules, Managed Transforms or the zone's HSTS setting). A dashboard
+rule would override the file without review. After the custom domain cutover,
+the zone settings (DNS, redirects, rules for hostnames that Pages doesn't serve)
+can be managed as code with OpenTofu, the way kelderro.nl does in `infra/`.
 
 ## Redeploys
 Every push to the connected branch rebuilds and redeploys. Changing a secret
