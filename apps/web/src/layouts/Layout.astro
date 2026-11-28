@@ -2,6 +2,7 @@
 import '../styles/global.css'
 import CartDrawer from '../components/CartDrawer.astro'
 import CurrencyToggle from '../components/CurrencyToggle.astro'
+import { Font } from 'astro:assets'
 
 interface Props {
   title?: string;
@@ -10,12 +11,15 @@ interface Props {
   image?: string;
   /** og:type, e.g. "product" on product pages. */
   ogType?: string;
+  /** Keep this page out of search results (404 page). Also drops the canonical. */
+  noindex?: boolean;
 }
 
 const { 
   title = "Pussy Inferno | Hand-Painted Wearable Art", 
   description = "Unique, hand-painted apparel drops and custom statement pieces.",
   ogType = "website",
+  noindex = false,
 } = Astro.props;
 const pageImage = Astro.props.image;
 // Fallback share image so every page has an absolute og:image.
@@ -82,13 +86,13 @@ const navLinks = [
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:site_name" content="Pussy Inferno" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content={pageImage ? "summary_large_image" : "summary"} />
     <meta name="twitter:title" content={title} />
@@ -104,9 +108,9 @@ const navLinks = [
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0a0a0a" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Bungee&display=swap" rel="stylesheet">
+    <!-- Self-hosted fonts (astro.config.mjs). Preload the heading font and body text weight. -->
+    <Font cssVariable="--font-bungee" preload />
+    <Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
   </head>
   <body class="min-h-screen flex flex-col justify-between selection:bg-brand-red selection:text-black">
     
