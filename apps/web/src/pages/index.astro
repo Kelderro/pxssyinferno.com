@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import CardPrice from '../components/CardPrice.astro'
-import { sanityClient, urlFor } from '../lib/sanity'
+import { sanityClient } from '../lib/sanity'
+import { cardImage } from '../lib/images'
 import {
   PRODUCT_FIELDS,
   isOnSale,
@@ -69,7 +70,7 @@ const products: Product[] = await sanityClient.fetch(`
               </div>
               {item.mainImage ? (
                 <img 
-                  src={urlFor(item.mainImage).width(600).height(600).format('webp').url()} 
+                  {...cardImage(item.mainImage)}
                   alt={item.title} 
                   loading="lazy"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
