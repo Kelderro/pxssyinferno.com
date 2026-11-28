@@ -78,6 +78,10 @@ export default defineConfig({
       },
     },
   },
+  // Put the CSS in a <style> in each page instead of a separate stylesheet:
+  // saves a render-blocking request (~0.3 s on slow mobile connections) for
+  // ~7 KB more HTML per page. The CSP above hashes these inline styles.
+  build: { inlineStylesheets: 'always' },
   integrations: [
     sitemap({
       // Order confirmation / cancel pages are not content (also disallowed in robots.txt).
