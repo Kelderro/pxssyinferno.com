@@ -31,6 +31,8 @@ Mark `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SANITY_WRITE_TOKEN` and `RES
 | `STRIPE_WEBHOOK_SECRET` | yes (stock) | `whsec_…` | Signing secret of the Stripe webhook endpoint (see *Stock* below). |
 | `SANITY_WRITE_TOKEN` | yes (stock) | `sk…` | Sanity API token with **Editor** rights. Server-only. |
 | `RESEND_API_KEY` | yes (forms) | `re_…` | |
+| `TURNSTILE_SECRET_KEY` | recommended (forms) | `0x4AAA…` | Turnstile secret key. When set, the forms need a valid Turnstile token (see section 3a). Mark as **Secret**. |
+| `PUBLIC_TURNSTILE_SITE_KEY` | recommended (forms) | `0x4AAA…` | Turnstile site key, read at **build time** to show the widget. Set it together with the secret. |
 | `CONTACT_TO_EMAIL` | yes (forms) | `info@kelderro.nl` | Where enquiries/requests land. |
 | `CONTACT_FROM_EMAIL` | yes (forms) | `shop@pxssyinferno.com` | Must be a **verified** Resend sender on your domain. |
 | `STRIPE_CURRENCY` | no | `eur` | Fallback only (`eur` or `gbp`). The shopper's €/£ choice is sent with each checkout and wins. |
@@ -142,6 +144,34 @@ Stripe. The piece still shows as sold out.
 
 Until a domain is verified you can send only to your own account email and only
 from `onboarding@resend.dev` — fine for a first test, not for production.
+
+---
+
+## 3a. Bot protection (Cloudflare Turnstile)
+
+Both forms (`/api/contact`, `/api/custom-request`) send email, so a script
+posting to them could burn the Resend quota and flood the inbox. Besides the
+hidden honeypot field, they can require a Cloudflare Turnstile check:
+
+1. Cloudflare dashboard → **Turnstile** → *Add widget*. Hostnames:
+   `pxssyinferno-com.pages.dev` and `pxssyinferno.com` (add
+   `localhost` for local testing). Widget mode: **Managed**.
+2. Set `PUBLIC_TURNSTILE_SITE_KEY` (build-time) and `TURNSTILE_SECRET_KEY`
+   (secret) in the Pages environment variables, then redeploy.
+
+Until both are set, the widget isn't shown and the server skips the check, so
+the forms keep working during setup. Once the secret is set, a missing,
+rejected or unverifiable token gets a 400 and no email is sent.
+
+For local testing use Cloudflare's always-pass test keys: site key
+`1x00000000000000000000AA` (in `.env`) and secret
+`1x0000000000000000000000000000000AA` (in `.dev.vars`).
+
+**Optional, dashboard only:** a rate-limiting rule (Security → WAF → *Rate
+limiting rules*) for `POST` requests to `/api/contact` and
+`/api/custom-request`, e.g. 5 requests per minute per IP, adds a second
+layer. Note that rules apply to your own domain's zone, not to
+`*.pages.dev`, so set this up after the domain cutover.
 
 ---
 

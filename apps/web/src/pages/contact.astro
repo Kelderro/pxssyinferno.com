@@ -1,4 +1,5 @@
 ---
+import Turnstile from '../components/Turnstile.astro'
 import Layout from '../layouts/Layout.astro'
 
 const instaHandle = 'pxssyinferno'
@@ -57,6 +58,8 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
       <!-- honeypot -->
       <input name="company" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
+      <Turnstile />
+
       <p id="contact-msg" class="hidden text-xs font-bold uppercase tracking-wider"></p>
 
       <button
@@ -112,6 +115,7 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
       subject: fd.get('subject'),
       message: fd.get('message'),
       company: fd.get('company'),
+      turnstileToken: fd.get('cf-turnstile-response'), // set by the Turnstile widget, if enabled
     }
 
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'SENDING…' }
@@ -127,6 +131,7 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
       successEl?.classList.remove('hidden')
     } catch (err: any) {
       showMsg(err?.message || 'Could not send your message.')
+      ;(window as any).turnstile?.reset() // tokens are single-use
       if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'SEND MESSAGE' }
     }
   })

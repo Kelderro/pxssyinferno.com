@@ -13,6 +13,8 @@ SANITY_WRITE_TOKEN=sk_xxxxxxxxxxxxxxxxxxxxxxxx
 
 # --- Resend (contact + custom-request emails) ---
 RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
+# Turnstile always-pass test secret; pair with PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA in .env
+# TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 CONTACT_TO_EMAIL=info@kelderro.nl
 CONTACT_FROM_EMAIL=shop@pxssyinferno.com
 

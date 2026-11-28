@@ -21,6 +21,7 @@ import {
 } from '../../lib/catalog'
 import { productJsonLd, jsonLdScript } from '../../lib/structured-data'
 import { productImage, thumbnailImage } from '../../lib/images'
+import Turnstile from '../../components/Turnstile.astro'
 
 // 1. Generate static routes for all products at build time (SSG)
 export async function getStaticPaths() {
@@ -341,6 +342,8 @@ const productMeta = {
               <textarea name="message" rows="4" placeholder="DESIGN NOTES, MEASUREMENTS, REFERENCES…" class="form-field w-full"></textarea>
               <!-- honeypot -->
               <input name="company" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+              <Turnstile />
 
               <p id="custom-form-msg" class="hidden text-xs font-bold uppercase tracking-wider"></p>
               <p id="custom-unavailable" class="hidden text-xs font-bold uppercase tracking-wider text-brand-red">
@@ -832,6 +835,7 @@ const productMeta = {
         phone: fd.get('phone'),
         message: fd.get('message'),
         company: fd.get('company'), // honeypot
+        turnstileToken: fd.get('cf-turnstile-response'), // set by the Turnstile widget, if enabled
         options,
         currency: cur,
         estimatedTotal: computeEstimate(cur),
@@ -853,6 +857,7 @@ const productMeta = {
         successEl?.classList.remove('hidden')
       } catch (err) {
         showMsg(err && err.message ? err.message : 'Could not send your request.', false)
+        window.turnstile?.reset() // tokens are single-use
         submitBtn.disabled = false
         submitBtn.textContent = original
       }
