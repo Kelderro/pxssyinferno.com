@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -15,6 +15,31 @@ const site = (process.env.SITE_URL || 'https://pxssyinferno-com.pages.dev').repl
 
 export default defineConfig({
   site,
+  // Self-hosted fonts: downloaded from Fontsource at build time and served
+  // from this site (no render-blocking Google Fonts stylesheet, no extra
+  // connections, no visitor IPs sent to Google). Astro also generates
+  // size-adjusted fallback fonts so text doesn't shift when the web font
+  // arrives. Weights match what the site used before.
+  fonts: [
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Inter',
+      cssVariable: '--font-inter',
+      weights: [400, 600, 800, 900],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Bungee',
+      cssVariable: '--font-bungee',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Impact', 'Arial Black', 'sans-serif'],
+    },
+  ],
   integrations: [
     sitemap({
       // Order confirmation / cancel pages are not content (also disallowed in robots.txt).
