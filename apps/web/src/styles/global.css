@@ -8,8 +8,9 @@
   --color-brand-muted: #808080; /* ≥4.5:1 (WCAG AA) on brand-black (5.2) and brand-card (4.9) */
   --color-brand-border: #262626;
 
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: "Bungee", "Impact", "Arial Black", sans-serif;
+  /* Families (with size-adjusted fallbacks) come from the Astro Fonts API, see astro.config.mjs */
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-bungee);
 }
 
 /* Custom Selection & Scrollbars for edgy aesthetic */
@@ -33,7 +34,7 @@
 
 /* Custom Typography for Sanity Rich Text Blocks */
 .portable-text h2 {
-  font-family: var(--font-display, "Impact", sans-serif);
+  font-family: var(--font-bungee, "Impact", sans-serif);
   font-size: 1.875rem;
   line-height: 2.25rem;
   text-transform: uppercase;
