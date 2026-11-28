@@ -277,7 +277,7 @@ const productMeta = {
                             <button
                               type="button"
                               class="swatch-btn w-7 h-7 rounded-full border border-brand-border hover:border-brand-red transition"
-                              style={`background-color:${c.swatchColor}`}
+                              data-swatch={c.swatchColor}
                               title={c.label}
                               data-group={gi}
                               data-value={c.label}
@@ -478,7 +478,13 @@ const productMeta = {
 </style>
 
 <!-- Client-side Interactive Logic -->
-<script define:vars={{ custom, basePrices, availableIn, currentPrice, mainImageUrl, productMeta, variants }}>
+<!-- Page data for the script below. A JSON block instead of define:vars: the
+     CSP (astro.config.mjs) hashes processed scripts but not define:vars ones. -->
+<script type="application/json" id="product-data" set:html={jsonLdScript({ custom, basePrices, availableIn, currentPrice, mainImageUrl, productMeta, variants })} />
+<script>
+  // @ts-nocheck -- untyped browser code, moved as-is from a define:vars script
+  const { custom, basePrices, availableIn, currentPrice, mainImageUrl, productMeta, variants } =
+    JSON.parse(document.getElementById('product-data')?.textContent || '{}')
   const piCurrency = window.piCurrency
   const CURRENCIES = ['eur', 'gbp']
   const fmt = (n, c) => piCurrency.format(n, c)
@@ -871,6 +877,12 @@ const productMeta = {
 </style>
 
 <script>
+  // Swatch colours come from Sanity; set them through CSSOM rather than a
+  // style="" attribute, which the Content-Security-Policy (no 'unsafe-inline'
+  // for styles) would block.
+  document.querySelectorAll<HTMLElement>('.swatch-btn[data-swatch]').forEach((el) => {
+    el.style.backgroundColor = el.dataset.swatch || ''
+  })
   const shareBox = document.querySelector('[data-share-container]')
   if (shareBox) {
     const shareTitle = shareBox.getAttribute('data-title') || document.title
