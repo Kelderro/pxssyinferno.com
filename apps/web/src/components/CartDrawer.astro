@@ -140,15 +140,15 @@ import CurrencyToggle from './CurrencyToggle.astro'
       <div class="flex gap-4 border-b border-brand-border/50 pb-4 items-center">
         <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-16 h-16 object-cover bg-black border border-brand-border" />
         <div class="flex-1 space-y-1">
-          <h4 class="text-sm font-bold uppercase text-white">${escapeHtml(item.title)}</h4>
+          <h3 class="text-sm font-bold uppercase text-white">${escapeHtml(item.title)}</h3>
           <p class="text-[10px] text-brand-muted font-mono uppercase">Size: ${escapeHtml(item.size || 'OS')}${item.color ? ' · ' + escapeHtml(item.color) : ''} | ${unitPrice(item) === null ? '<span class="text-brand-red">Not available in £</span>' : money(unitPrice(item) as number)}</p>
           <div class="flex items-center gap-3 pt-1">
             <div class="flex items-center border border-brand-border">
-              <button onclick="window.changeCartQty(${idx}, -1)" class="px-2 py-0.5 text-sm text-white hover:text-brand-red" aria-label="Decrease quantity">−</button>
+              <button type="button" data-action="decrease" data-index="${idx}" class="px-2 py-0.5 text-sm text-white hover:text-brand-red" aria-label="Decrease quantity">−</button>
               <span class="px-2 text-xs font-mono text-white">${item.quantity}</span>
-              <button onclick="window.changeCartQty(${idx}, 1)" class="px-2 py-0.5 text-sm text-white hover:text-brand-red disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-white" aria-label="Increase quantity"${atMax(item) ? ' disabled title="No more in stock"' : ''}>+</button>
+              <button type="button" data-action="increase" data-index="${idx}" class="px-2 py-0.5 text-sm text-white hover:text-brand-red disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-white" aria-label="Increase quantity"${atMax(item) ? ' disabled title="No more in stock"' : ''}>+</button>
             </div>
-            <button onclick="window.removeCartItem(${idx})" class="text-[10px] text-brand-red uppercase font-bold hover:underline">Remove</button>
+            <button type="button" data-action="remove" data-index="${idx}" class="text-[10px] text-brand-red uppercase font-bold hover:underline">Remove</button>
           </div>
         </div>
       </div>
@@ -177,14 +177,16 @@ import CurrencyToggle from './CurrencyToggle.astro'
   // Cart changed in another tab
   window.addEventListener('storage', (e) => { if (e.key === 'pi_cart') updateCartUI() })
 
-  // Quantity + remove handlers exposed for dynamically rendered items
-  ;(window as any).removeCartItem = (index: number) => {
+  // Quantity + remove buttons are re-rendered on every change, so one delegated
+  // listener handles them. No inline onclick: the CSP (astro.config.mjs) blocks
+  // inline event handlers.
+  function removeCartItem(index: number) {
     const cart = getCart()
     cart.splice(index, 1)
     saveCart(cart)
   }
 
-  ;(window as any).changeCartQty = (index: number, delta: number) => {
+  function changeCartQty(index: number, delta: number) {
     const cart = getCart()
     if (!cart[index]) return
     if (delta > 0 && atMax(cart[index])) return
@@ -194,6 +196,16 @@ import CurrencyToggle from './CurrencyToggle.astro'
     }
     saveCart(cart)
   }
+
+  document.getElementById('cart-items')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]')
+    if (!btn || btn.disabled) return
+    const index = Number(btn.dataset.index)
+    if (!Number.isInteger(index)) return
+    if (btn.dataset.action === 'remove') removeCartItem(index)
+    else if (btn.dataset.action === 'increase') changeCartQty(index, 1)
+    else if (btn.dataset.action === 'decrease') changeCartQty(index, -1)
+  })
 
   // Checkout -> Stripe Checkout Session via the Pages Function
   const checkoutBtn = document.getElementById('checkout-btn') as HTMLButtonElement | null
