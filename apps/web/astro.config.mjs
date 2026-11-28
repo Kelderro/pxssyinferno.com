@@ -18,7 +18,10 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Order confirmation / cancel pages are not content (also disallowed in robots.txt).
-      filter: (page) => !new URL(page).pathname.startsWith('/checkout/'),
+      filter: (page) => {
+        const path = new URL(page).pathname;
+        return !path.startsWith('/checkout/') && !path.startsWith('/404');
+      },
     }),
   ],
   vite: {
