@@ -8,7 +8,7 @@ vi.mock('../lib/sanity', async () => {
   return { urlFor: (source: unknown) => builder.image(source as any) }
 })
 
-const { imageDimensions, responsiveImage, cardImage, contentImage, thumbnailImage } = await import('../lib/images')
+const { imageDimensions, responsiveImage, cardImage, contentImage, thumbnailImage, cardLoading } = await import('../lib/images')
 
 const portrait = { asset: { _ref: 'image-abc123-1010x1346-jpg' } }
 const small = { asset: { _ref: 'image-def456-400x300-png' } }
@@ -85,5 +85,14 @@ describe('thumbnailImage', () => {
     expect(t.srcset.split(', ').map((c) => c.split(' ')[1])).toEqual(['1x', '2x', '3x'])
     expect(params(t.srcset.split(', ')[1].split(' ')[0]).get('w')).toBe('160')
     expect([t.width, t.height]).toEqual([80, 80])
+  })
+})
+
+describe('cardLoading', () => {
+  it('loads the first row eagerly, the first card at high priority, the rest lazily', () => {
+    expect(cardLoading(0)).toEqual({ loading: 'eager', fetchpriority: 'high' })
+    expect(cardLoading(1)).toEqual({ loading: 'eager', fetchpriority: 'auto' })
+    expect(cardLoading(2)).toEqual({ loading: 'eager', fetchpriority: 'auto' })
+    expect(cardLoading(3)).toEqual({ loading: 'lazy' })
   })
 })

@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro'
 import CardPrice from '../components/CardPrice.astro'
 import { sanityClient } from '../lib/sanity'
-import { cardImage } from '../lib/images'
+import { cardImage, cardLoading } from '../lib/images'
 import {
   PRODUCT_FIELDS,
   priceFrom,
@@ -132,7 +132,7 @@ const priceStep = 1
                 <img
                   {...cardImage(item.mainImage)}
                   alt={item.title}
-                  loading="lazy"
+                  {...cardLoading(idx)}
                   class={`w-full h-full object-cover transition-all duration-500 ${
                     item.hoverImage ? 'group-hover:opacity-0 scale-100' : 'group-hover:scale-105'
                   }`}
