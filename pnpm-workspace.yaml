@@ -39,3 +39,5 @@ overrides:
   # skills (via @sanity/cli) still asks for tar@^7.5.22; the symlink-escape and
   # DoS fixes only exist on 8.x — see #85
   'skills>tar': ^8.1.2
+  # @module-federation/dts-plugin (via @sanity/workbench-cli) pins ws@8.21.3 — see #86
+  '@module-federation/dts-plugin>ws': ^8.23.0
