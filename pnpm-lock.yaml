@@ -166,6 +166,7 @@ overrides:
   minimatch@>=7.0.0 <11.0.1: ^11.0.5
   '@vercel/frameworks>smol-toml': ^1.9.1
   '@vercel/frameworks>js-yaml': ^3.15.2
+  '@module-federation/dts-plugin>ws': ^8.23.0
 
 importers:
 
@@ -6483,18 +6484,6 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.21.3:
-    resolution: {integrity: sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.23.0:
     resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
     engines: {node: '>=10.0.0'}
@@ -8678,10 +8667,10 @@ snapshots:
       '@module-federation/sdk': 2.9.4
       '@module-federation/third-party-dts-extractor': 2.9.4
       adm-zip: 0.6.1
-      isomorphic-ws: 5.0.0(ws@8.21.3)
+      isomorphic-ws: 5.0.0(ws@8.23.0)
       typescript: 6.0.3
       undici: 7.30.1
-      ws: 8.21.3
+      ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -11821,9 +11810,9 @@ snapshots:
       - '@napi-rs/canvas'
       - '@noble/hashes'
 
-  isomorphic-ws@5.0.0(ws@8.21.3):
+  isomorphic-ws@5.0.0(ws@8.23.0):
     dependencies:
-      ws: 8.21.3
+      ws: 8.23.0
 
   jiti@2.7.0: {}
 
@@ -13535,8 +13524,6 @@ snapshots:
       strip-ansi: 7.2.0
 
   wrappy@1.0.2: {}
-
-  ws@8.21.3: {}
 
   ws@8.23.0: {}
 
