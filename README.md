@@ -103,6 +103,8 @@ Run from the repository root:
 | ------------------------------------------ | ----------------------------------- |
 | `pnpm dev`                                 | Run web and studio together         |
 | `pnpm run check`                           | Lint, build both apps and run all tests, headless |
+| `pnpm run format`                          | Format all files with Prettier      |
+| `pnpm run format:check`                    | Check the formatting, without changing files |
 | `pnpm --filter web build`                  | Build the storefront to `apps/web/dist` |
 | `pnpm --filter web preview`                | Preview the production build        |
 | `pnpm --filter web test:unit`              | Run Vitest unit tests               |
