@@ -16,7 +16,8 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
         Contact Us
       </h1>
       <p class="text-brand-muted text-sm mt-2">
-        Questions about a piece, a custom commission, or an existing order? Reach out whichever way suits you.
+        Questions about a piece, a custom commission, or an existing order? Reach out whichever way
+        suits you.
       </p>
     </div>
 
@@ -24,11 +25,23 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
     <div class="border border-brand-border bg-brand-card p-6 flex flex-col sm:flex-row sm:items-center gap-5 justify-between mb-10">
       <div class="flex items-center gap-4">
         <span class="text-brand-red flex-shrink-0">
-          <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          <svg
+            viewBox="0 0 24 24"
+            class="w-8 h-8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
         </span>
         <div>
           <p class="text-white font-bold uppercase tracking-wider text-sm">Prefer a quick DM?</p>
-          <p class="text-brand-muted text-xs mt-0.5">Message us on Instagram — fastest for quick questions.</p>
+          <p class="text-brand-muted text-xs mt-0.5">
+            Message us on Instagram — fastest for quick questions.
+          </p>
         </div>
       </div>
       <a
@@ -54,7 +67,13 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
         <input name="email" type="email" required placeholder="EMAIL" class="form-field w-full" />
       </div>
       <input name="subject" placeholder="SUBJECT (OPTIONAL)" class="form-field w-full" />
-      <textarea name="message" rows="6" required placeholder="YOUR MESSAGE" class="form-field w-full"></textarea>
+      <textarea
+        name="message"
+        rows="6"
+        required
+        placeholder="YOUR MESSAGE"
+        class="form-field w-full"
+      ></textarea>
       <!-- honeypot -->
       <input name="company" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
@@ -71,9 +90,14 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
       </button>
     </form>
 
-    <div id="contact-success" class="hidden text-center border border-brand-red bg-brand-red/10 p-8 mt-4">
+    <div
+      id="contact-success"
+      class="hidden text-center border border-brand-red bg-brand-red/10 p-8 mt-4"
+    >
       <p class="text-brand-red font-display text-2xl uppercase tracking-wider mb-2">Message Sent</p>
-      <p class="text-brand-muted text-xs uppercase tracking-wider">Thanks for reaching out — we'll reply by email soon.</p>
+      <p class="text-brand-muted text-xs uppercase tracking-wider">
+        Thanks for reaching out — we'll reply by email soon.
+      </p>
     </div>
   </section>
 </Layout>
@@ -88,8 +112,13 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
     text-transform: uppercase;
     padding: 0.75rem 0.75rem;
   }
-  .form-field:focus { outline: none; border-color: var(--color-brand-red); }
-  .form-field::placeholder { color: var(--color-brand-muted); }
+  .form-field:focus {
+    outline: none;
+    border-color: var(--color-brand-red);
+  }
+  .form-field::placeholder {
+    color: var(--color-brand-muted);
+  }
 </style>
 
 <script>
@@ -118,7 +147,10 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
       turnstileToken: fd.get('cf-turnstile-response'), // set by the Turnstile widget, if enabled
     }
 
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'SENDING…' }
+    if (submitBtn) {
+      submitBtn.disabled = true
+      submitBtn.textContent = 'SENDING…'
+    }
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -132,7 +164,10 @@ const dmUrl = `https://ig.me/m/${instaHandle}`
     } catch (err: any) {
       showMsg(err?.message || 'Could not send your message.')
       ;(window as any).turnstile?.reset() // tokens are single-use
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'SEND MESSAGE' }
+      if (submitBtn) {
+        submitBtn.disabled = false
+        submitBtn.textContent = 'SEND MESSAGE'
+      }
     }
   })
 </script>

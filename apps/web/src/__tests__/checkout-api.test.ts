@@ -68,7 +68,11 @@ function post(body: unknown, envOverride: Record<string, string> = {}) {
 /** line_items[i][price_data][...] fields from the captured Stripe form */
 function lineItem(i: number) {
   const get = (k: string) => stripeBody?.get(`line_items[${i}][price_data][${k}]`)
-  return { currency: get('currency'), unitAmount: Number(get('unit_amount')), quantity: Number(stripeBody?.get(`line_items[${i}][quantity]`)) }
+  return {
+    currency: get('currency'),
+    unitAmount: Number(get('unit_amount')),
+    quantity: Number(stripeBody?.get(`line_items[${i}][quantity]`)),
+  }
 }
 
 beforeEach(() => {
@@ -113,7 +117,10 @@ describe('POST /api/checkout currency', () => {
   })
 
   it('ignores prices sent by the browser', async () => {
-    await post({ currency: 'gbp', items: [{ id: 'tee', quantity: 1, price: 1, prices: { gbp: 1 } }] })
+    await post({
+      currency: 'gbp',
+      items: [{ id: 'tee', quantity: 1, price: 1, prices: { gbp: 1 } }],
+    })
     expect(lineItem(0).unitAmount).toBe(3900)
   })
 
@@ -139,7 +146,13 @@ describe('POST /api/checkout currency', () => {
   })
 
   it('rejects a GBP checkout for a product without a GBP price (409)', async () => {
-    const res = await post({ currency: 'gbp', items: [{ id: 'tee', quantity: 1 }, { id: 'eur-only', quantity: 1 }] })
+    const res = await post({
+      currency: 'gbp',
+      items: [
+        { id: 'tee', quantity: 1 },
+        { id: 'eur-only', quantity: 1 },
+      ],
+    })
     expect(res.status).toBe(409)
     const data = await res.json()
     expect(data.code).toBe('currency_unavailable')
@@ -186,7 +199,12 @@ describe('POST /api/checkout stock', () => {
   })
 
   it('adds up lines for the same product without variants before checking stock', async () => {
-    const res = await post({ items: [{ id: 'eur-only', quantity: 1 }, { id: 'eur-only', quantity: 2 }] })
+    const res = await post({
+      items: [
+        { id: 'eur-only', quantity: 1 },
+        { id: 'eur-only', quantity: 2 },
+      ],
+    })
     expect(res.status).toBe(409)
     expect(stripeBody).toBeNull()
   })
@@ -194,20 +212,27 @@ describe('POST /api/checkout stock', () => {
 
 // Lines without variantKey (the stock tests above) exercise the size + colour fallback.
 describe('POST /api/checkout variant key', () => {
-  const meta = (i: number, k: string) => stripeBody?.get(`line_items[${i}][price_data][product_data][metadata][${k}]`)
+  const meta = (i: number, k: string) =>
+    stripeBody?.get(`line_items[${i}][price_data][product_data][metadata][${k}]`)
 
   it('sells the variant named by variantKey, and labels it from Sanity, not the browser', async () => {
     // The browser's size is wrong on purpose: the key decides.
-    const res = await post({ items: [{ id: 'jacket', variantKey: 'j-xl', size: 'M', color: 'Black', quantity: 1 }] })
+    const res = await post({
+      items: [{ id: 'jacket', variantKey: 'j-xl', size: 'M', color: 'Black', quantity: 1 }],
+    })
     expect(res.status).toBe(200)
     expect(lineItem(0).unitAmount).toBe(25000)
     expect(meta(0, 'variant_key')).toBe('j-xl')
     expect(meta(0, 'size')).toBe('XL')
-    expect(stripeBody?.get('line_items[0][price_data][product_data][name]')).toBe('Inferno Jacket — Black / XL')
+    expect(stripeBody?.get('line_items[0][price_data][product_data][name]')).toBe(
+      'Inferno Jacket — Black / XL',
+    )
   })
 
   it('tells apart two variants with the same size and colour', async () => {
-    const res = await post({ items: [{ id: 'jacket', variantKey: 'j-m2', size: 'M', color: 'Black', quantity: 1 }] })
+    const res = await post({
+      items: [{ id: 'jacket', variantKey: 'j-m2', size: 'M', color: 'Black', quantity: 1 }],
+    })
     expect(res.status).toBe(200)
     expect(lineItem(0).unitAmount).toBe(23000)
     expect(meta(0, 'variant_key')).toBe('j-m2')
@@ -215,13 +240,17 @@ describe('POST /api/checkout variant key', () => {
 
   it('checks stock of the keyed variant, not its size + colour lookalike', async () => {
     // j-m has 3 in stock, j-m2 only 1.
-    const res = await post({ items: [{ id: 'jacket', variantKey: 'j-m2', size: 'M', color: 'Black', quantity: 2 }] })
+    const res = await post({
+      items: [{ id: 'jacket', variantKey: 'j-m2', size: 'M', color: 'Black', quantity: 2 }],
+    })
     expect(res.status).toBe(409)
     expect(stripeBody).toBeNull()
   })
 
   it('refuses an unknown key instead of falling back to size + colour (409)', async () => {
-    const res = await post({ items: [{ id: 'jacket', variantKey: 'deleted', size: 'M', color: 'Black', quantity: 1 }] })
+    const res = await post({
+      items: [{ id: 'jacket', variantKey: 'deleted', size: 'M', color: 'Black', quantity: 1 }],
+    })
     expect(res.status).toBe(409)
     expect(stripeBody).toBeNull()
   })

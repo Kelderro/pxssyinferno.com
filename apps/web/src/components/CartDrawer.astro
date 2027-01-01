@@ -3,19 +3,32 @@ import CurrencyToggle from './CurrencyToggle.astro'
 ---
 
 <!-- Cart Overlay Backdrop -->
-<div id="cart-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+<div
+  id="cart-backdrop"
+  class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden transition-opacity"
+></div>
 
 <!-- Slide-over Drawer -->
-<aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-brand-card border-l border-brand-border z-50 transform translate-x-full transition-transform duration-300 flex flex-col justify-between">
+<aside
+  id="cart-drawer"
+  class="fixed top-0 right-0 h-full w-full max-w-md bg-brand-card border-l border-brand-border z-50 transform translate-x-full transition-transform duration-300 flex flex-col justify-between"
+>
   <!-- Header -->
   <div class="p-6 border-b border-brand-border flex justify-between items-center">
     <h2 class="text-xl font-display uppercase tracking-wider text-white">Your Cart</h2>
-    <button id="close-cart-btn" class="text-brand-muted hover:text-brand-red text-2xl font-mono">✕</button>
+    <button id="close-cart-btn" class="text-brand-muted hover:text-brand-red text-2xl font-mono">
+      ✕
+    </button>
   </div>
 
   <!-- Cart Items List Container -->
   <div id="cart-items" class="p-6 overflow-y-auto flex-1 space-y-4">
-    <p id="cart-empty-msg" class="text-brand-muted text-xs uppercase tracking-widest text-center py-12">Your cart is currently empty.</p>
+    <p
+      id="cart-empty-msg"
+      class="text-brand-muted text-xs uppercase tracking-widest text-center py-12"
+    >
+      Your cart is currently empty.
+    </p>
   </div>
 
   <!-- Footer / Checkout Section -->
@@ -26,10 +39,18 @@ import CurrencyToggle from './CurrencyToggle.astro'
     </div>
     <div class="flex justify-between items-center text-sm font-bold uppercase tracking-wider">
       <span class="text-brand-muted">Subtotal</span>
-      <span id="cart-subtotal" class="text-white font-mono text-base">€0</span>
+      <span id="cart-subtotal" class="text-white font-mono text-base">
+        €0
+      </span>
     </div>
-    <p id="checkout-error" class="hidden text-brand-red text-xs font-bold uppercase tracking-wider"></p>
-    <button id="checkout-btn" class="w-full py-4 bg-brand-red text-black font-display text-lg uppercase tracking-widest hover:bg-white transition disabled:opacity-50 disabled:cursor-not-allowed">
+    <p
+      id="checkout-error"
+      class="hidden text-brand-red text-xs font-bold uppercase tracking-wider"
+    ></p>
+    <button
+      id="checkout-btn"
+      class="w-full py-4 bg-brand-red text-black font-display text-lg uppercase tracking-widest hover:bg-white transition disabled:opacity-50 disabled:cursor-not-allowed"
+    >
       PROCEED TO CHECKOUT
     </button>
     <p class="text-[10px] text-brand-muted text-center uppercase tracking-widest">
@@ -45,17 +66,17 @@ import CurrencyToggle from './CurrencyToggle.astro'
   type Currency = 'eur' | 'gbp'
 
   interface CartItem {
-    id: string;
-    title: string;
-    prices: { eur: number; gbp: number | null };
-    image: string;
-    size: string;
-    color?: string;
+    id: string
+    title: string
+    prices: { eur: number; gbp: number | null }
+    image: string
+    size: string
+    color?: string
     /** Sanity _key of the exact variant; absent on lines saved before it existed. */
-    variantKey?: string;
-    quantity: number;
+    variantKey?: string
+    quantity: number
     /** Stock when the item was added (build-time snapshot). Missing on older carts = no cap. */
-    maxQty?: number;
+    maxQty?: number
   }
 
   const atMax = (item: CartItem) => typeof item.maxQty === 'number' && item.quantity >= item.maxQty
@@ -71,8 +92,9 @@ import CurrencyToggle from './CurrencyToggle.astro'
   }
 
   function escapeHtml(s: unknown): string {
-    return String(s ?? '').replace(/[&<>"']/g, (c) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string
+    return String(s ?? '').replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string,
     )
   }
 
@@ -82,7 +104,7 @@ import CurrencyToggle from './CurrencyToggle.astro'
       if (!Array.isArray(raw)) return []
       // Older carts stored a single EUR `price`
       return raw.map((i: any) =>
-        i && !i.prices ? { ...i, prices: { eur: Number(i.price) || 0, gbp: null } } : i
+        i && !i.prices ? { ...i, prices: { eur: Number(i.price) || 0, gbp: null } } : i,
       )
     } catch {
       return []
@@ -90,7 +112,9 @@ import CurrencyToggle from './CurrencyToggle.astro'
   }
 
   function saveCart(cart: CartItem[]) {
-    try { localStorage.setItem('pi_cart', JSON.stringify(cart)) } catch {}
+    try {
+      localStorage.setItem('pi_cart', JSON.stringify(cart))
+    } catch {}
     updateCartUI()
     window.dispatchEvent(new CustomEvent('cart-change'))
   }
@@ -136,7 +160,9 @@ import CurrencyToggle from './CurrencyToggle.astro'
       return
     }
 
-    container.innerHTML = cart.map((item, idx) => `
+    container.innerHTML = cart
+      .map(
+        (item, idx) => `
       <div class="flex gap-4 border-b border-brand-border/50 pb-4 items-center">
         <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-16 h-16 object-cover bg-black border border-brand-border" />
         <div class="flex-1 space-y-1">
@@ -152,7 +178,9 @@ import CurrencyToggle from './CurrencyToggle.astro'
           </div>
         </div>
       </div>
-    `).join('')
+    `,
+      )
+      .join('')
   }
 
   // Drawer Toggle Helpers
@@ -175,7 +203,9 @@ import CurrencyToggle from './CurrencyToggle.astro'
   window.addEventListener('open-cart', openCart)
   window.addEventListener('currency-change', () => updateCartUI())
   // Cart changed in another tab
-  window.addEventListener('storage', (e) => { if (e.key === 'pi_cart') updateCartUI() })
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'pi_cart') updateCartUI()
+  })
 
   // Quantity + remove buttons are re-rendered on every change, so one delegated
   // listener handles them. No inline onclick: the CSP (astro.config.mjs) blocks
@@ -225,7 +255,13 @@ import CurrencyToggle from './CurrencyToggle.astro'
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           currency: currency(),
-          items: cart.map((i) => ({ id: i.id, variantKey: i.variantKey || '', size: i.size || '', color: i.color || '', quantity: i.quantity })),
+          items: cart.map((i) => ({
+            id: i.id,
+            variantKey: i.variantKey || '',
+            size: i.size || '',
+            color: i.color || '',
+            quantity: i.quantity,
+          })),
         }),
       })
       const data = await res.json()

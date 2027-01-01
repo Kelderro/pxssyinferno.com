@@ -126,7 +126,7 @@ export function basePrice(p: Product, currency: Currency = DEFAULT_CURRENCY): nu
 export function effectivePrice(
   p: Product,
   currency: Currency = DEFAULT_CURRENCY,
-  now: number = Date.now()
+  now: number = Date.now(),
 ): number {
   const base = basePrice(p, currency)
   const sale = Number(currency === 'gbp' ? p?.salePriceGbp : p?.salePrice)
@@ -136,7 +136,11 @@ export function effectivePrice(
   return startOk && endOk ? sale : base
 }
 
-export function isOnSale(p: Product, currency: Currency = DEFAULT_CURRENCY, now: number = Date.now()): boolean {
+export function isOnSale(
+  p: Product,
+  currency: Currency = DEFAULT_CURRENCY,
+  now: number = Date.now(),
+): boolean {
   return effectivePrice(p, currency, now) < basePrice(p, currency)
 }
 
@@ -149,7 +153,7 @@ export function variantPrice(
   p: Product,
   v: Variant,
   currency: Currency = DEFAULT_CURRENCY,
-  now: number = Date.now()
+  now: number = Date.now(),
 ): number {
   const vp = Number(currency === 'gbp' ? v?.priceGbp : v?.price)
   if (vp && vp > 0) return vp
@@ -160,7 +164,7 @@ export function variantPrice(
 export function variantPriceRange(
   p: Product,
   currency: Currency = DEFAULT_CURRENCY,
-  now: number = Date.now()
+  now: number = Date.now(),
 ): { min: number; max: number; varies: boolean } {
   const vs = Array.isArray(p?.variants) ? p.variants : []
   if (!vs.length) {
@@ -174,7 +178,11 @@ export function variantPriceRange(
 }
 
 /** Lowest sellable price for a product (the "From" price on cards). */
-export function priceFrom(p: Product, currency: Currency = DEFAULT_CURRENCY, now: number = Date.now()): number {
+export function priceFrom(
+  p: Product,
+  currency: Currency = DEFAULT_CURRENCY,
+  now: number = Date.now(),
+): number {
   return variantPriceRange(p, currency, now).min
 }
 
@@ -191,8 +199,8 @@ export function hasPriceIn(p: Product, currency: Currency, now: number = Date.no
     const groups = Array.isArray(p?.customOptions) ? p.customOptions : []
     return groups.every((g) =>
       (Array.isArray(g?.choices) ? g.choices : []).every(
-        (c) => !(choiceDelta(c, 'eur') > 0) || c?.priceDeltaGbp != null
-      )
+        (c) => !(choiceDelta(c, 'eur') > 0) || c?.priceDeltaGbp != null,
+      ),
     )
   }
   return variantPriceRange(p, currency, now).min > 0
@@ -254,7 +262,7 @@ const formatters: Partial<Record<string, Intl.NumberFormat>> = {}
  */
 export function formatPrice(
   n: number | string | undefined | null,
-  currency: Currency = DEFAULT_CURRENCY
+  currency: Currency = DEFAULT_CURRENCY,
 ): string {
   const num = Number(n) || 0
   const digits = Number.isInteger(num) ? 0 : 2

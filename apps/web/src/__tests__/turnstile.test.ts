@@ -6,7 +6,11 @@ import { onRequestPost as contact } from '../../functions/api/contact.js'
 // @ts-expect-error -- plain JS Pages Function, no type declarations
 import { onRequestPost as customRequest } from '../../functions/api/custom-request.js'
 
-const baseEnv = { RESEND_API_KEY: 're_test', CONTACT_TO_EMAIL: 'to@example.com', CONTACT_FROM_EMAIL: 'from@example.com' }
+const baseEnv = {
+  RESEND_API_KEY: 're_test',
+  CONTACT_TO_EMAIL: 'to@example.com',
+  CONTACT_FROM_EMAIL: 'from@example.com',
+}
 const env = { ...baseEnv, TURNSTILE_SECRET_KEY: 'secret_test' }
 
 let siteverify: { success: boolean } | 'down' = { success: true }
@@ -30,13 +34,17 @@ beforeEach(() => {
         return new Response('{}')
       }
       throw new Error('Unexpected fetch ' + url)
-    })
+    }),
   )
 })
 
 afterEach(() => vi.unstubAllGlobals())
 
-function post(handler: Function, body: unknown, envOverride: Record<string, string | undefined> = env) {
+function post(
+  handler: Function,
+  body: unknown,
+  envOverride: Record<string, string | undefined> = env,
+) {
   const request = new Request('https://example.test/api/x', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' },
@@ -45,7 +53,11 @@ function post(handler: Function, body: unknown, envOverride: Record<string, stri
   return handler({ request, env: envOverride }) as Promise<Response>
 }
 
-const contactBody = { name: 'Jane', email: 'jane@example.com', message: 'Hello there, a jacket please.' }
+const contactBody = {
+  name: 'Jane',
+  email: 'jane@example.com',
+  message: 'Hello there, a jacket please.',
+}
 const requestBody = { name: 'Jane', email: 'jane@example.com', productTitle: 'Vest', options: [] }
 
 describe('verifyTurnstile', () => {

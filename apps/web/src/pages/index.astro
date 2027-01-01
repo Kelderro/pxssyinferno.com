@@ -32,7 +32,8 @@ const products: Product[] = await sanityClient.fetch(`
         RAW. UNFILTERED. INFERNO.
       </h1>
       <p class="text-brand-muted text-base md:text-lg max-w-xl mx-auto">
-        Each garment is hand-painted individually. No mass production. No two pieces are ever identical.
+        Each garment is hand-painted individually. No mass production. No two pieces are ever
+        identical.
       </p>
     </div>
   </section>
@@ -52,7 +53,10 @@ const products: Product[] = await sanityClient.fetch(`
         const custom = isCustom(item)
         const sizes = productSizes(item)
         return (
-          <a href={`/products/${item.slug?.current}`} class="group bg-brand-card border border-brand-border overflow-hidden block transition hover:border-brand-red">
+          <a
+            href={`/products/${item.slug?.current}`}
+            class="group bg-brand-card border border-brand-border overflow-hidden block transition hover:border-brand-red"
+          >
             <!-- Image Frame -->
             <div class="relative aspect-square overflow-hidden bg-black">
               <div class="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start">
@@ -65,13 +69,19 @@ const products: Product[] = await sanityClient.fetch(`
                     MADE TO ORDER
                   </span>
                 ) : saleIn.length ? (
-                  saleIn.map((c) => <span data-cur={c}><span class="bg-brand-red text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">SALE</span></span>)
+                  saleIn.map((c) => (
+                    <span data-cur={c}>
+                      <span class="bg-brand-red text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">
+                        SALE
+                      </span>
+                    </span>
+                  ))
                 ) : null}
               </div>
               {item.mainImage ? (
-                <img 
+                <img
                   {...cardImage(item.mainImage)}
-                  alt={item.title} 
+                  alt={item.title}
                   {...cardLoading(idx)}
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -87,7 +97,7 @@ const products: Product[] = await sanityClient.fetch(`
               <h3 class="text-lg font-bold uppercase tracking-wide group-hover:text-brand-red transition">
                 {item.title}
               </h3>
-              
+
               <div class="flex items-center justify-between">
                 <div class="text-base font-extrabold flex items-center gap-2">
                   <CardPrice product={item} />

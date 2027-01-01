@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-brand-black: #050505;
@@ -34,7 +34,7 @@
 
 /* Custom Typography for Sanity Rich Text Blocks */
 .portable-text h2 {
-  font-family: var(--font-bungee, "Impact", sans-serif);
+  font-family: var(--font-bungee, 'Impact', sans-serif);
   font-size: 1.875rem;
   line-height: 2.25rem;
   text-transform: uppercase;
@@ -81,13 +81,13 @@
    (see CardPrice.astro and the product page). The inline head script in
    Layout.astro sets <html data-currency> before first paint, so only the
    selected group shows. `contents` keeps the parent's flex layout. */
-[data-cur="eur"] {
+[data-cur='eur'] {
   display: contents;
 }
-[data-cur="gbp"],
-html[data-currency="gbp"] [data-cur="eur"] {
+[data-cur='gbp'],
+html[data-currency='gbp'] [data-cur='eur'] {
   display: none;
 }
-html[data-currency="gbp"] [data-cur="gbp"] {
+html[data-currency='gbp'] [data-cur='gbp'] {
   display: contents;
 }

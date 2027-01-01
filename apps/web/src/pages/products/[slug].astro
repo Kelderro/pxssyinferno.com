@@ -40,7 +40,7 @@ const { slug } = Astro.params
 // 2. Fetch full product details (real schema fields)
 const product: Product = await sanityClient.fetch(
   `*[_type == "product" && slug.current == $slug][0] { ${PRODUCT_DETAIL_FIELDS} }`,
-  { slug }
+  { slug },
 )
 
 if (!product) {
@@ -52,8 +52,13 @@ const soldOut = isSoldOut(product)
 const sizes = productSizes(product)
 const variants = Array.isArray(product.variants)
   ? product.variants.map((v: any) => ({
-      key: v?._key || '', color: v?.color || '', size: v?.size || '', stock: Number(v?.stock) || 0, swatchColor: v?.swatchColor || '',
-      price: Number(v?.price) || 0, priceGbp: Number(v?.priceGbp) || 0,
+      key: v?._key || '',
+      color: v?.color || '',
+      size: v?.size || '',
+      stock: Number(v?.stock) || 0,
+      swatchColor: v?.swatchColor || '',
+      price: Number(v?.price) || 0,
+      priceGbp: Number(v?.priceGbp) || 0,
     }))
   : []
 
@@ -106,7 +111,7 @@ const structuredData = jsonLdScript(
     images: (product.images || [])
       .slice(0, 4)
       .map((img: any) => urlFor(img).width(1200).format('jpg').url()),
-  })
+  }),
 )
 
 const productMeta = {
@@ -128,11 +133,15 @@ const productMeta = {
   <section class="max-w-7xl mx-auto px-6 py-12">
     <!-- Breadcrumb -->
     <nav class="text-xs font-bold uppercase tracking-widest text-brand-muted mb-8 flex items-center gap-2 flex-wrap">
-      <a href="/shop" class="hover:text-brand-red transition">Shop</a>
+      <a href="/shop" class="hover:text-brand-red transition">
+        Shop
+      </a>
       {product.category && (
         <>
           <span>/</span>
-          <a href={`/shop/${product.category}`} class="hover:text-brand-red transition">{categoryLabel(product.category)}</a>
+          <a href={`/shop/${product.category}`} class="hover:text-brand-red transition">
+            {categoryLabel(product.category)}
+          </a>
         </>
       )}
       <span>/</span>
@@ -199,20 +208,26 @@ const productMeta = {
           <details class="group bg-brand-card border border-brand-border transition-colors">
             <summary class="cursor-pointer p-4 text-xs font-bold uppercase tracking-widest text-white flex justify-between items-center select-none hover:text-brand-red">
               <span>Hand-Painted Care Guide</span>
-              <span class="text-brand-red font-mono group-open:rotate-45 transition-transform">+</span>
+              <span class="text-brand-red font-mono group-open:rotate-45 transition-transform">
+                +
+              </span>
             </summary>
             <div class="p-4 pt-0 text-brand-muted text-xs leading-relaxed border-t border-brand-border/40 mt-2">
-              Wash inside out on cold/gentle cycle or hand-wash. Line dry only. Do not iron directly over hand-painted surfaces.
+              Wash inside out on cold/gentle cycle or hand-wash. Line dry only. Do not iron directly
+              over hand-painted surfaces.
             </div>
           </details>
 
           <details class="group bg-brand-card border border-brand-border transition-colors">
             <summary class="cursor-pointer p-4 text-xs font-bold uppercase tracking-widest text-white flex justify-between items-center select-none hover:text-brand-red">
               <span>Shipping & Guarantee</span>
-              <span class="text-brand-red font-mono group-open:rotate-45 transition-transform">+</span>
+              <span class="text-brand-red font-mono group-open:rotate-45 transition-transform">
+                +
+              </span>
             </summary>
             <div class="p-4 pt-0 text-brand-muted text-xs leading-relaxed border-t border-brand-border/40 mt-2">
-              Orders ship within 2-4 business days. Worldwide tracked shipping available. Every piece is sealed with water-resistant fabric paint medium.
+              Orders ship within 2-4 business days. Worldwide tracked shipping available. Every
+              piece is sealed with water-resistant fabric paint medium.
             </div>
           </details>
         </div>
@@ -242,10 +257,14 @@ const productMeta = {
                   {pr.label}
                 </span>
                 {pr.showSale && (
-                  <span class="line-through text-brand-muted text-base">{formatPrice(pr.base, pr.currency)}</span>
+                  <span class="line-through text-brand-muted text-base">
+                    {formatPrice(pr.base, pr.currency)}
+                  </span>
                 )}
                 {pr.showSale && (
-                  <span class="text-xs bg-brand-red text-black font-sans font-black uppercase px-2 py-0.5">SALE</span>
+                  <span class="text-xs bg-brand-red text-black font-sans font-black uppercase px-2 py-0.5">
+                    SALE
+                  </span>
                 )}
               </span>
             ))}
@@ -258,8 +277,8 @@ const productMeta = {
           /* MADE-TO-ORDER CONFIGURATOR */
           <div id="custom-config" class="space-y-6">
             <p class="text-brand-muted text-xs leading-relaxed uppercase tracking-wider">
-              This is a made-to-order piece. Configure it below and send a request —
-              we'll reply with a digital mock-up and a final quote to approve before any payment.
+              This is a made-to-order piece. Configure it below and send a request — we'll reply
+              with a digital mock-up and a final quote to approve before any payment.
             </p>
 
             {product.customOptions && product.customOptions.length > 0 && (
@@ -271,22 +290,25 @@ const productMeta = {
                       {group.required && <span class="text-brand-red">*</span>}
                     </label>
 
-                    {group.showSwatches && group.choices && group.choices.some((c: any) => c.swatchColor) && (
-                      <div class="flex flex-wrap gap-2 mb-1">
-                        {group.choices.map((c: any) => (
-                          c.swatchColor && (
-                            <button
-                              type="button"
-                              class="swatch-btn w-7 h-7 rounded-full border border-brand-border hover:border-brand-red transition"
-                              data-swatch={c.swatchColor}
-                              title={c.label}
-                              data-group={gi}
-                              data-value={c.label}
-                            ></button>
-                          )
-                        ))}
-                      </div>
-                    )}
+                    {group.showSwatches &&
+                      group.choices &&
+                      group.choices.some((c: any) => c.swatchColor) && (
+                        <div class="flex flex-wrap gap-2 mb-1">
+                          {group.choices.map(
+                            (c: any) =>
+                              c.swatchColor && (
+                                <button
+                                  type="button"
+                                  class="swatch-btn w-7 h-7 rounded-full border border-brand-border hover:border-brand-red transition"
+                                  data-swatch={c.swatchColor}
+                                  title={c.label}
+                                  data-group={gi}
+                                  data-value={c.label}
+                                ></button>
+                              ),
+                          )}
+                        </div>
+                      )}
 
                     <select
                       class="custom-opt w-full bg-brand-card border border-brand-border text-white text-sm px-3 py-3 focus:outline-none focus:border-brand-red uppercase tracking-wide font-mono"
@@ -295,16 +317,20 @@ const productMeta = {
                       data-required={group.required ? 'true' : 'false'}
                     >
                       <option value="">Select…</option>
-                      {group.choices && group.choices.map((c: any) => (
-                        <option
-                          value={c.label}
-                          data-choice-label={c.label}
-                          data-delta-eur={choiceDelta(c, 'eur')}
-                          data-delta-gbp={c?.priceDeltaGbp == null ? '' : choiceDelta(c, 'gbp')}
-                        >
-                          {c.label}{choiceDelta(c, 'eur') > 0 ? ` (+${formatPrice(choiceDelta(c, 'eur'), 'eur')})` : ''}
-                        </option>
-                      ))}
+                      {group.choices &&
+                        group.choices.map((c: any) => (
+                          <option
+                            value={c.label}
+                            data-choice-label={c.label}
+                            data-delta-eur={choiceDelta(c, 'eur')}
+                            data-delta-gbp={c?.priceDeltaGbp == null ? '' : choiceDelta(c, 'gbp')}
+                          >
+                            {c.label}
+                            {choiceDelta(c, 'eur') > 0
+                              ? ` (+${formatPrice(choiceDelta(c, 'eur'), 'eur')})`
+                              : ''}
+                          </option>
+                        ))}
                     </select>
                   </div>
                 ))}
@@ -326,7 +352,9 @@ const productMeta = {
             <!-- Estimate -->
             <div class="flex justify-between items-center border-t border-brand-border pt-4 text-sm font-bold uppercase tracking-wider">
               <span class="text-brand-muted">Estimated total</span>
-              <span id="custom-estimate" class="text-white font-mono text-lg">{formatPrice(basePrices.eur, 'eur')}</span>
+              <span id="custom-estimate" class="text-white font-mono text-lg">
+                {formatPrice(basePrices.eur, 'eur')}
+              </span>
             </div>
             <p class="text-[10px] text-brand-muted uppercase tracking-widest -mt-3">
               Indicative only — final price confirmed in your quote.
@@ -339,14 +367,28 @@ const productMeta = {
                 <input name="email" type="email" required placeholder="EMAIL" class="form-field" />
               </div>
               <input name="phone" placeholder="PHONE (OPTIONAL)" class="form-field w-full" />
-              <textarea name="message" rows="4" placeholder="DESIGN NOTES, MEASUREMENTS, REFERENCES…" class="form-field w-full"></textarea>
+              <textarea
+                name="message"
+                rows="4"
+                placeholder="DESIGN NOTES, MEASUREMENTS, REFERENCES…"
+                class="form-field w-full"
+              ></textarea>
               <!-- honeypot -->
-              <input name="company" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+              <input
+                name="company"
+                tabindex="-1"
+                autocomplete="off"
+                class="hidden"
+                aria-hidden="true"
+              />
 
               <Turnstile />
 
               <p id="custom-form-msg" class="hidden text-xs font-bold uppercase tracking-wider"></p>
-              <p id="custom-unavailable" class="hidden text-xs font-bold uppercase tracking-wider text-brand-red">
+              <p
+                id="custom-unavailable"
+                class="hidden text-xs font-bold uppercase tracking-wider text-brand-red"
+              >
                 Not available in £ — switch to € to request
               </p>
 
@@ -359,8 +401,13 @@ const productMeta = {
               </button>
             </form>
 
-            <div id="custom-success" class="hidden text-center border border-brand-red bg-brand-red/10 p-6">
-              <p class="text-brand-red font-display text-xl uppercase tracking-wider mb-2">Request Sent</p>
+            <div
+              id="custom-success"
+              class="hidden text-center border border-brand-red bg-brand-red/10 p-6"
+            >
+              <p class="text-brand-red font-display text-xl uppercase tracking-wider mb-2">
+                Request Sent
+              </p>
               <p class="text-brand-muted text-xs uppercase tracking-wider">
                 Thank you. We'll be in touch with a mock-up and quote shortly.
               </p>
@@ -373,7 +420,9 @@ const productMeta = {
               <div class="space-y-3">
                 <div class="flex justify-between items-center text-xs font-bold uppercase tracking-wider">
                   <span class="text-white">Select Size</span>
-                  <a href="/faq" class="text-brand-muted underline hover:text-brand-red transition">Size Guide</a>
+                  <a href="/faq" class="text-brand-muted underline hover:text-brand-red transition">
+                    Size Guide
+                  </a>
                 </div>
                 <div class="grid grid-cols-4 gap-3" id="size-group">
                   {sizes.map((size: string) => (
@@ -390,15 +439,23 @@ const productMeta = {
 
             <!-- Colour selector (built by JS when the product has colours, filtered by chosen size) -->
             <div id="color-wrap" class="space-y-3 hidden">
-              <span class="text-xs font-bold uppercase tracking-wider text-white block">Select Colour</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-white block">
+                Select Colour
+              </span>
               <div class="flex flex-wrap gap-3" id="color-group"></div>
             </div>
 
-            <p id="stock-note" class="text-xs font-mono uppercase tracking-wider text-brand-muted min-h-[1rem]"></p>
+            <p
+              id="stock-note"
+              class="text-xs font-mono uppercase tracking-wider text-brand-muted min-h-[1rem]"
+            ></p>
 
             <div>
               {soldOut ? (
-                <button disabled class="w-full py-5 bg-neutral-900 border border-neutral-800 text-neutral-500 font-display text-xl uppercase tracking-widest cursor-not-allowed">
+                <button
+                  disabled
+                  class="w-full py-5 bg-neutral-900 border border-neutral-800 text-neutral-500 font-display text-xl uppercase tracking-widest cursor-not-allowed"
+                >
                   ARCHIVED / SOLD OUT
                 </button>
               ) : (
@@ -415,34 +472,125 @@ const productMeta = {
         )}
 
         <!-- Social share -->
-        <div class="border-t border-brand-border pt-6 space-y-3" data-share-container data-title={product.title} data-image={ogImage}>
-          <p class="text-xs font-bold uppercase tracking-widest text-brand-muted">Share this piece</p>
+        <div
+          class="border-t border-brand-border pt-6 space-y-3"
+          data-share-container
+          data-title={product.title}
+          data-image={ogImage}
+        >
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-muted">
+            Share this piece
+          </p>
           <div class="flex items-center gap-3 flex-wrap">
-            <button type="button" data-share="facebook" aria-label="Share on Facebook" title="Share on Facebook" class="share-btn">
-              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.5-1.5h1.6V3.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.3H7.6V13h2.3v8h3.6z"/></svg>
+            <button
+              type="button"
+              data-share="facebook"
+              aria-label="Share on Facebook"
+              title="Share on Facebook"
+              class="share-btn"
+            >
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor">
+                <path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.5-1.5h1.6V3.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.3H7.6V13h2.3v8h3.6z" />
+              </svg>
             </button>
-            <button type="button" data-share="x" aria-label="Share on X" title="Share on X" class="share-btn">
-              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M18.9 2H22l-7.3 8.3L23 22h-6.8l-5.3-6.9L4.8 22H1.7l7.8-8.9L1 2h6.9l4.8 6.3L18.9 2zm-1.2 18h1.7L7.4 3.8H5.6L17.7 20z"/></svg>
+            <button
+              type="button"
+              data-share="x"
+              aria-label="Share on X"
+              title="Share on X"
+              class="share-btn"
+            >
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor">
+                <path d="M18.9 2H22l-7.3 8.3L23 22h-6.8l-5.3-6.9L4.8 22H1.7l7.8-8.9L1 2h6.9l4.8 6.3L18.9 2zm-1.2 18h1.7L7.4 3.8H5.6L17.7 20z" />
+              </svg>
             </button>
-            <button type="button" data-share="pinterest" aria-label="Save to Pinterest" title="Save to Pinterest" class="share-btn">
-              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.8 1.5 1.8 1.8 0 3-2.3 3-5 0-2.1-1.4-3.6-3.9-3.6-2.9 0-4.6 2.1-4.6 4.5 0 .8.2 1.4.6 1.8.2.2.2.3.1.5l-.2.9c-.1.3-.3.4-.6.2-1.1-.5-1.7-1.8-1.7-3.4 0-2.7 2.3-5.9 6.8-5.9 3.6 0 6 2.6 6 5.4 0 3.7-2.1 6.5-5.1 6.5-1 0-2-.6-2.3-1.2l-.6 2.5c-.2.8-.7 1.7-1.1 2.4A10 10 0 1 0 12 2z"/></svg>
+            <button
+              type="button"
+              data-share="pinterest"
+              aria-label="Save to Pinterest"
+              title="Save to Pinterest"
+              class="share-btn"
+            >
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor">
+                <path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.8 1.5 1.8 1.8 0 3-2.3 3-5 0-2.1-1.4-3.6-3.9-3.6-2.9 0-4.6 2.1-4.6 4.5 0 .8.2 1.4.6 1.8.2.2.2.3.1.5l-.2.9c-.1.3-.3.4-.6.2-1.1-.5-1.7-1.8-1.7-3.4 0-2.7 2.3-5.9 6.8-5.9 3.6 0 6 2.6 6 5.4 0 3.7-2.1 6.5-5.1 6.5-1 0-2-.6-2.3-1.2l-.6 2.5c-.2.8-.7 1.7-1.1 2.4A10 10 0 1 0 12 2z" />
+              </svg>
             </button>
-            <button type="button" data-share="whatsapp" aria-label="Share on WhatsApp" title="Share on WhatsApp" class="share-btn">
-              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.9.9-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-1-.4-1.8-.9-2.5-2-.2-.3.2-.3.5-.9.1-.1 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.8.8-1 1.9-.5 3.1.9 2 2 2.9 3.9 3.7 1.9.8 1.9.5 2.3.5.5 0 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1z"/></svg>
+            <button
+              type="button"
+              data-share="whatsapp"
+              aria-label="Share on WhatsApp"
+              title="Share on WhatsApp"
+              class="share-btn"
+            >
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor">
+                <path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.9.9-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-1-.4-1.8-.9-2.5-2-.2-.3.2-.3.5-.9.1-.1 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.8.8-1 1.9-.5 3.1.9 2 2 2.9 3.9 3.7 1.9.8 1.9.5 2.3.5.5 0 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1z" />
+              </svg>
             </button>
-            <button type="button" data-share="instagram" aria-label="Share on Instagram" title="Share on Instagram" class="share-btn">
-              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            <button
+              type="button"
+              data-share="instagram"
+              aria-label="Share on Instagram"
+              title="Share on Instagram"
+              class="share-btn"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
             </button>
-            <button type="button" data-share="email" aria-label="Share by email" title="Share by email" class="share-btn">
-              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <button
+              type="button"
+              data-share="email"
+              aria-label="Share by email"
+              title="Share by email"
+              class="share-btn"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" />
+              </svg>
             </button>
-            <button type="button" data-share="copy" aria-label="Copy link" title="Copy link" class="share-btn">
-              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+            <button
+              type="button"
+              data-share="copy"
+              aria-label="Copy link"
+              title="Copy link"
+              class="share-btn"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" />
+                <path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
+              </svg>
             </button>
-            <span id="share-feedback" class="hidden text-[10px] uppercase tracking-widest text-brand-red font-bold"></span>
+            <span
+              id="share-feedback"
+              class="hidden text-[10px] uppercase tracking-widest text-brand-red font-bold"
+            ></span>
           </div>
         </div>
-
       </div>
     </div>
   </section>
@@ -483,7 +631,19 @@ const productMeta = {
 <!-- Client-side Interactive Logic -->
 <!-- Page data for the script below. A JSON block instead of define:vars: the
      CSP (astro.config.mjs) hashes processed scripts but not define:vars ones. -->
-<script type="application/json" id="product-data" set:html={jsonLdScript({ custom, basePrices, availableIn, currentPrice, mainImageUrl, productMeta, variants })} />
+<script
+  type="application/json"
+  id="product-data"
+  set:html={jsonLdScript({
+    custom,
+    basePrices,
+    availableIn,
+    currentPrice,
+    mainImageUrl,
+    productMeta,
+    variants,
+  })}
+/>
 <script>
   // @ts-nocheck -- untyped browser code, moved as-is from a define:vars script
   const { custom, basePrices, availableIn, currentPrice, mainImageUrl, productMeta, variants } =
@@ -507,8 +667,12 @@ const productMeta = {
   if (!custom) {
     // ---------- READY-TO-SHIP: size -> colour, stock + price gated ----------
     const V = (Array.isArray(variants) ? variants : []).map((v) => ({
-      key: v.key || '', color: v.color || '', size: v.size || '', stock: Number(v.stock) || 0,
-      prices: { eur: Number(v.price) || 0, gbp: Number(v.priceGbp) || 0 }, swatchColor: v.swatchColor || '',
+      key: v.key || '',
+      color: v.color || '',
+      size: v.size || '',
+      stock: Number(v.stock) || 0,
+      prices: { eur: Number(v.price) || 0, gbp: Number(v.priceGbp) || 0 },
+      swatchColor: v.swatchColor || '',
     }))
     const hasVariants = V.length > 0
     const sizeList = [...new Set(V.map((v) => v.size).filter(Boolean))]
@@ -517,15 +681,39 @@ const productMeta = {
     const hasColors = colorList.length > 0
 
     const hexByColor = {}
-    V.forEach((v) => { if (v.swatchColor && !hexByColor[v.color]) hexByColor[v.color] = v.swatchColor })
+    V.forEach((v) => {
+      if (v.swatchColor && !hexByColor[v.color]) hexByColor[v.color] = v.swatchColor
+    })
     const NAME_HEX = {
-      black: '#111111', white: '#f5f5f5', bone: '#e3dac9', cream: '#f3ead3',
-      grey: '#808080', gray: '#808080', 'blood red': '#7a0a0a', red: '#c01616',
-      orange: '#ff7a1a', 'inferno orange': '#ff5a1f', navy: '#1b2440', blue: '#2457d6',
-      green: '#2f7d3a', olive: '#6b7a3a', pink: '#e36fa0', purple: '#6d3fb0',
-      brown: '#6b4a2b', tan: '#c2a06b', silver: '#c0c0c0', gold: '#caa02a', beige: '#d8c3a5',
+      black: '#111111',
+      white: '#f5f5f5',
+      bone: '#e3dac9',
+      cream: '#f3ead3',
+      grey: '#808080',
+      gray: '#808080',
+      'blood red': '#7a0a0a',
+      red: '#c01616',
+      orange: '#ff7a1a',
+      'inferno orange': '#ff5a1f',
+      navy: '#1b2440',
+      blue: '#2457d6',
+      green: '#2f7d3a',
+      olive: '#6b7a3a',
+      pink: '#e36fa0',
+      purple: '#6d3fb0',
+      brown: '#6b4a2b',
+      tan: '#c2a06b',
+      silver: '#c0c0c0',
+      gold: '#caa02a',
+      beige: '#d8c3a5',
     }
-    const cssColorValid = (c) => { try { return !!(window.CSS && CSS.supports && CSS.supports('color', c)) } catch { return false } }
+    const cssColorValid = (c) => {
+      try {
+        return !!(window.CSS && CSS.supports && CSS.supports('color', c))
+      } catch {
+        return false
+      }
+    }
     function colorHex(name) {
       if (hexByColor[name]) return hexByColor[name]
       const key = (name || '').toLowerCase().trim()
@@ -543,25 +731,34 @@ const productMeta = {
     const vPrice = (v, c) => (v.prices[c] > 0 ? v.prices[c] : Number(currentPrice[c]) || 0)
 
     // null = a real choice the shopper has not made yet
-    let selSize = !hasSizes ? '' : (sizeList.length === 1 ? sizeList[0] : null)
+    let selSize = !hasSizes ? '' : sizeList.length === 1 ? sizeList[0] : null
     let selColor = !hasColors ? '' : null
     // Price of the current selection in each currency (0 = not available)
     let comboPrice = { eur: Number(currentPrice.eur) || 0, gbp: Number(currentPrice.gbp) || 0 }
 
     const activeCls = ['bg-brand-red', 'text-black', 'font-extrabold', 'border-brand-red']
     function setActiveSize(btn) {
-      sizeBtns.forEach((b) => { activeCls.forEach((c) => b.classList.remove(c)); if (!b.disabled) b.classList.add('text-white') })
-      if (btn) { btn.classList.add(...activeCls); btn.classList.remove('text-white') }
+      sizeBtns.forEach((b) => {
+        activeCls.forEach((c) => b.classList.remove(c))
+        if (!b.disabled) b.classList.add('text-white')
+      })
+      if (btn) {
+        btn.classList.add(...activeCls)
+        btn.classList.remove('text-white')
+      }
     }
     function setActiveColor(btn) {
-      Array.from(colorGroup.querySelectorAll('.color-btn')).forEach((b) => b.classList.remove('border-brand-red', 'ring-2', 'ring-brand-red'))
+      Array.from(colorGroup.querySelectorAll('.color-btn')).forEach((b) =>
+        b.classList.remove('border-brand-red', 'ring-2', 'ring-brand-red'),
+      )
       if (btn) btn.classList.add('border-brand-red', 'ring-2', 'ring-brand-red')
     }
 
     const matchSize = (v) => !hasSizes || selSize === null || v.size === selSize
     const matchColor = (v) => !hasColors || selColor === null || v.color === selColor
     const sizeInStock = (size) => V.some((v) => v.size === size && v.stock > 0)
-    const colorInStockForSize = (color, size) => V.some((v) => (!hasSizes || v.size === size) && v.color === color && v.stock > 0)
+    const colorInStockForSize = (color, size) =>
+      V.some((v) => (!hasSizes || v.size === size) && v.color === color && v.stock > 0)
     const ready = () => (!hasSizes || selSize !== null) && (!hasColors || selColor !== null)
     // The one variant a complete selection buys. Its _key goes on the cart line,
     // so /api/checkout and the stock webhook never re-match on size/colour. If
@@ -579,10 +776,12 @@ const productMeta = {
       const src = sel ? [sel] : ms.length ? ms : V
       CURRENCIES.forEach((c) => {
         const ps = src.map((v) => vPrice(v, c))
-        const min = Math.min(...ps), max = Math.max(...ps)
+        const min = Math.min(...ps),
+          max = Math.max(...ps)
         comboPrice[c] = min
         const el = document.querySelector('[data-product-price="' + c + '"]')
-        if (el && min > 0) el.textContent = min === max ? fmt(min, c) : fmt(min, c) + ' – ' + fmt(max, c)
+        if (el && min > 0)
+          el.textContent = min === max ? fmt(min, c) : fmt(min, c) + ' – ' + fmt(max, c)
       })
     }
 
@@ -597,13 +796,20 @@ const productMeta = {
       try {
         const c = JSON.parse(localStorage.getItem('pi_cart') || '[]')
         return Array.isArray(c) ? c : []
-      } catch { return [] }
+      } catch {
+        return []
+      }
     }
-    const selKey = () => ({ variantKey: selVariant()?.key || '', size: hasSizes ? selSize : '', color: hasColors ? selColor : '' })
+    const selKey = () => ({
+      variantKey: selVariant()?.key || '',
+      size: hasSizes ? selSize : '',
+      color: hasColors ? selColor : '',
+    })
     // Same variant: by key when both have one. Lines saved before keys existed
     // (no variantKey) still match on size + colour.
     const isSelLine = (i, k) =>
-      i && i.id === productMeta._id &&
+      i &&
+      i.id === productMeta._id &&
       (i.variantKey && k.variantKey
         ? i.variantKey === k.variantKey
         : (i.size || '') === k.size && (i.color || '') === k.color)
@@ -621,40 +827,71 @@ const productMeta = {
       const full = r && stock > 0 && inBasket() >= stock
       if (addBtn) addBtn.disabled = !priced || !r || stock <= 0 || full
       if (!stockNote) return
-      stockNote.classList.remove('text-brand-red'); stockNote.classList.add('text-brand-muted')
+      stockNote.classList.remove('text-brand-red')
+      stockNote.classList.add('text-brand-muted')
       if (!priced) {
         stockNote.textContent = 'Not available in £ — switch to € to buy'
-        stockNote.classList.add('text-brand-red'); stockNote.classList.remove('text-brand-muted')
+        stockNote.classList.add('text-brand-red')
+        stockNote.classList.remove('text-brand-muted')
         return
       }
-      if (full) { stockNote.textContent = 'All available stock is in your basket'; return }
-      if (!hasVariants) { stockNote.textContent = ''; return }
-      if (!r) { stockNote.textContent = (hasSizes && selSize === null) ? 'Select a size' : 'Select a colour'; return }
-      if (stock <= 0) { stockNote.textContent = 'This combination is out of stock'; stockNote.classList.add('text-brand-red'); stockNote.classList.remove('text-brand-muted') }
-      else if (stock <= 5) stockNote.textContent = 'Only ' + stock + ' left'
+      if (full) {
+        stockNote.textContent = 'All available stock is in your basket'
+        return
+      }
+      if (!hasVariants) {
+        stockNote.textContent = ''
+        return
+      }
+      if (!r) {
+        stockNote.textContent = hasSizes && selSize === null ? 'Select a size' : 'Select a colour'
+        return
+      }
+      if (stock <= 0) {
+        stockNote.textContent = 'This combination is out of stock'
+        stockNote.classList.add('text-brand-red')
+        stockNote.classList.remove('text-brand-muted')
+      } else if (stock <= 5) stockNote.textContent = 'Only ' + stock + ' left'
       else stockNote.textContent = 'In stock'
     }
 
-    function selectColor(c, btn) { selColor = c; setActiveColor(btn); update() }
+    function selectColor(c, btn) {
+      selColor = c
+      setActiveColor(btn)
+      update()
+    }
 
     function buildColors() {
-      if (!hasColors || !colorGroup || !colorWrap) { update(); return }
+      if (!hasColors || !colorGroup || !colorWrap) {
+        update()
+        return
+      }
       colorWrap.classList.remove('hidden')
       colorGroup.innerHTML = ''
       colorList.forEach((c) => {
         const ok = colorInStockForSize(c, selSize)
         const hex = colorHex(c)
         const b = document.createElement('button')
-        b.className = 'color-btn inline-flex items-center gap-2 border px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider transition ' +
-          (ok ? 'border-brand-border bg-brand-card text-white hover:border-brand-red' : 'border-brand-border/40 text-brand-muted opacity-50 cursor-not-allowed')
+        b.className =
+          'color-btn inline-flex items-center gap-2 border px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider transition ' +
+          (ok
+            ? 'border-brand-border bg-brand-card text-white hover:border-brand-red'
+            : 'border-brand-border/40 text-brand-muted opacity-50 cursor-not-allowed')
         const dot = document.createElement('span')
-        dot.style.cssText = 'width:1.1rem;height:1.1rem;border-radius:9999px;border:1px solid rgba(255,255,255,0.35);display:inline-flex;align-items:center;justify-content:center;font-size:0.55rem;line-height:1;color:#fff;flex-shrink:0;'
+        dot.style.cssText =
+          'width:1.1rem;height:1.1rem;border-radius:9999px;border:1px solid rgba(255,255,255,0.35);display:inline-flex;align-items:center;justify-content:center;font-size:0.55rem;line-height:1;color:#fff;flex-shrink:0;'
         if (hex) dot.style.background = hex
-        else { dot.style.background = '#2a2a2a'; dot.textContent = (c[0] || '?').toUpperCase() }
-        const label = document.createElement('span'); label.textContent = c
+        else {
+          dot.style.background = '#2a2a2a'
+          dot.textContent = (c[0] || '?').toUpperCase()
+        }
+        const label = document.createElement('span')
+        label.textContent = c
         if (!ok) label.style.textDecoration = 'line-through'
-        b.appendChild(dot); b.appendChild(label)
-        b.dataset.color = c; b.disabled = !ok
+        b.appendChild(dot)
+        b.appendChild(label)
+        b.dataset.color = c
+        b.disabled = !ok
         if (ok) b.addEventListener('click', () => selectColor(c, b))
         colorGroup.appendChild(b)
       })
@@ -662,7 +899,9 @@ const productMeta = {
       const inStock = colorList.filter((c) => colorInStockForSize(c, selSize))
       if (inStock.length === 1) {
         const only = inStock[0]
-        const btn = Array.from(colorGroup.querySelectorAll('.color-btn')).find((b) => b.dataset.color === only)
+        const btn = Array.from(colorGroup.querySelectorAll('.color-btn')).find(
+          (b) => b.dataset.color === only,
+        )
         selectColor(only, btn)
       } else {
         update()
@@ -679,8 +918,10 @@ const productMeta = {
     if (hasSizes) {
       sizeBtns.forEach((b) => {
         const sz = b.getAttribute('data-size')
-        if (!sizeInStock(sz)) { b.disabled = true; b.classList.add('opacity-40', 'line-through', 'cursor-not-allowed') }
-        else b.addEventListener('click', () => selectSize(sz, b))
+        if (!sizeInStock(sz)) {
+          b.disabled = true
+          b.classList.add('opacity-40', 'line-through', 'cursor-not-allowed')
+        } else b.addEventListener('click', () => selectSize(sz, b))
       })
       if (selSize !== null) {
         const btn = sizeBtns.find((b) => b.getAttribute('data-size') === selSize)
@@ -697,7 +938,9 @@ const productMeta = {
     window.addEventListener('currency-change', update)
     // Basket changed in the drawer or in another tab
     window.addEventListener('cart-change', update)
-    window.addEventListener('storage', (e) => { if (e.key === 'pi_cart') update() })
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'pi_cart') update()
+    })
 
     addBtn?.addEventListener('click', () => {
       if (addBtn.disabled) return
@@ -707,7 +950,17 @@ const productMeta = {
       const maxQty = comboStock()
       // Display prices only; /api/checkout re-fetches the real prices from Sanity.
       const prices = { eur: comboPrice.eur, gbp: comboPrice.gbp > 0 ? comboPrice.gbp : null }
-      const newItem = { id: productMeta._id, title: productMeta.title, prices, image: mainImageUrl, variantKey, size: itemSize, color: itemColor, quantity: 1, maxQty }
+      const newItem = {
+        id: productMeta._id,
+        title: productMeta.title,
+        prices,
+        image: mainImageUrl,
+        variantKey,
+        size: itemSize,
+        color: itemColor,
+        quantity: 1,
+        maxQty,
+      }
       const existingIdx = cart.findIndex((i) => isSelLine(i, sel))
       if (existingIdx > -1) {
         const line = cart[existingIdx]
@@ -719,7 +972,9 @@ const productMeta = {
       } else {
         cart.push(newItem)
       }
-      try { localStorage.setItem('pi_cart', JSON.stringify(cart)) } catch {}
+      try {
+        localStorage.setItem('pi_cart', JSON.stringify(cart))
+      } catch {}
       update()
       window.dispatchEvent(new CustomEvent('open-cart'))
     })
@@ -732,7 +987,8 @@ const productMeta = {
     const submitBtn = document.getElementById('custom-submit-btn')
     const unavailableNote = document.getElementById('custom-unavailable')
 
-    const selectedOpts = () => selects.map((s) => s.selectedOptions && s.selectedOptions[0]).filter((o) => o && o.value)
+    const selectedOpts = () =>
+      selects.map((s) => s.selectedOptions && s.selectedOptions[0]).filter((o) => o && o.value)
     const delta = (o, c) => Number(c === 'gbp' ? o.dataset.deltaGbp : o.dataset.deltaEur) || 0
     // Same rule as ready-to-ship: without a full set of £ prices (starting price
     // and every option that costs extra) the piece cannot be requested in £.
@@ -742,7 +998,9 @@ const productMeta = {
     // Indicative only: the final quote is made by hand.
     function computeEstimate(c) {
       let perItem = Number(basePrices[c]) || 0
-      selectedOpts().forEach((o) => { perItem += delta(o, c) })
+      selectedOpts().forEach((o) => {
+        perItem += delta(o, c)
+      })
       let qty = parseInt(qtyInput && qtyInput.value, 10)
       if (!Number.isFinite(qty) || qty < 1) qty = 1
       return perItem * qty
@@ -751,15 +1009,18 @@ const productMeta = {
     function refreshOptionLabels() {
       const c = currency()
       const ok = available()
-      selects.forEach((s) => Array.from(s.options).forEach((o) => {
-        if (!o.value) return
-        const d = ok ? delta(o, c) : 0
-        o.textContent = o.dataset.choiceLabel + (d > 0 ? ' (+' + fmt(d, c) + ')' : '')
-      }))
+      selects.forEach((s) =>
+        Array.from(s.options).forEach((o) => {
+          if (!o.value) return
+          const d = ok ? delta(o, c) : 0
+          o.textContent = o.dataset.choiceLabel + (d > 0 ? ' (+' + fmt(d, c) + ')' : '')
+        }),
+      )
     }
 
     function refreshEstimate() {
-      if (estimateEl) estimateEl.textContent = available() ? fmt(computeEstimate(currency()), currency()) : '—'
+      if (estimateEl)
+        estimateEl.textContent = available() ? fmt(computeEstimate(currency()), currency()) : '—'
     }
 
     function refreshAvailability() {
@@ -768,7 +1029,11 @@ const productMeta = {
       unavailableNote?.classList.toggle('hidden', ok)
     }
 
-    window.addEventListener('currency-change', () => { refreshOptionLabels(); refreshEstimate(); refreshAvailability() })
+    window.addEventListener('currency-change', () => {
+      refreshOptionLabels()
+      refreshEstimate()
+      refreshAvailability()
+    })
     refreshOptionLabels()
     refreshAvailability()
 
@@ -873,12 +1138,21 @@ const productMeta = {
 
 <style>
   .share-btn {
-    width: 2.5rem; height: 2.5rem;
-    display: flex; align-items: center; justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border: 1px solid var(--color-brand-border);
-    color: #fff; transition: color .15s, border-color .15s;
+    color: #fff;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
   }
-  .share-btn:hover { color: var(--color-brand-red); border-color: var(--color-brand-red); }
+  .share-btn:hover {
+    color: var(--color-brand-red);
+    border-color: var(--color-brand-red);
+  }
 </style>
 
 <script>
@@ -917,22 +1191,40 @@ const productMeta = {
         const t = encodeURIComponent(shareTitle)
 
         if (type === 'facebook') {
-          window.open(`https://www.facebook.com/sharer/sharer.php?u=${u}`, '_blank', 'noopener,noreferrer,width=640,height=640')
+          window.open(
+            `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+            '_blank',
+            'noopener,noreferrer,width=640,height=640',
+          )
         } else if (type === 'x') {
-          window.open(`https://twitter.com/intent/tweet?url=${u}&text=${t}`, '_blank', 'noopener,noreferrer,width=640,height=640')
+          window.open(
+            `https://twitter.com/intent/tweet?url=${u}&text=${t}`,
+            '_blank',
+            'noopener,noreferrer,width=640,height=640',
+          )
         } else if (type === 'instagram') {
           // Instagram has no web link-share URL. Use the native share sheet
           // (Instagram appears there on mobile); otherwise copy the link.
           if (navigator.share) {
-            try { await navigator.share({ title: shareTitle, url: pageUrl() }) } catch {}
+            try {
+              await navigator.share({ title: shareTitle, url: pageUrl() })
+            } catch {}
           } else {
             await copyLink('Link copied — paste into Instagram')
           }
         } else if (type === 'pinterest') {
           const media = shareImage ? `&media=${encodeURIComponent(shareImage)}` : ''
-          window.open(`https://pinterest.com/pin/create/button/?url=${u}${media}&description=${t}`, '_blank', 'noopener,noreferrer,width=760,height=640')
+          window.open(
+            `https://pinterest.com/pin/create/button/?url=${u}${media}&description=${t}`,
+            '_blank',
+            'noopener,noreferrer,width=760,height=640',
+          )
         } else if (type === 'whatsapp') {
-          window.open(`https://wa.me/?text=${encodeURIComponent(shareTitle + ' ' + pageUrl())}`, '_blank', 'noopener,noreferrer')
+          window.open(
+            `https://wa.me/?text=${encodeURIComponent(shareTitle + ' ' + pageUrl())}`,
+            '_blank',
+            'noopener,noreferrer',
+          )
         } else if (type === 'email') {
           window.location.href = `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(shareTitle + '\n\n' + pageUrl())}`
         } else if (type === 'copy') {

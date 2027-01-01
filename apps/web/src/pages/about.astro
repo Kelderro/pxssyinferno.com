@@ -25,7 +25,12 @@ const hero = about?.heroImage ? contentImage(about.heroImage) : null
 
     {hero && (
       <div class="mb-10 border border-brand-border overflow-hidden">
-        <img {...hero} alt={about?.title || 'About'} class="w-full h-auto object-cover" fetchpriority="high" />
+        <img
+          {...hero}
+          alt={about?.title || 'About'}
+          class="w-full h-auto object-cover"
+          fetchpriority="high"
+        />
       </div>
     )}
 

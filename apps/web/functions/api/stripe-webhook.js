@@ -88,9 +88,11 @@ export async function verifyStripeSignature(rawBody, header, secret, now = Date.
     encoder.encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ['sign']
+    ['sign'],
   )
-  const expected = toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(`${timestamp}.${rawBody}`)))
+  const expected = toHex(
+    await crypto.subtle.sign('HMAC', key, encoder.encode(`${timestamp}.${rawBody}`)),
+  )
   return signatures.some((s) => safeEqual(s, expected))
 }
 
@@ -166,7 +168,13 @@ export function buildStockPatches(lineItems, docs) {
     const color = meta.color ? String(meta.color) : ''
     const key = JSON.stringify([productId, variantKey, size, color])
     const prev = wanted.get(key)
-    wanted.set(key, { productId, variantKey, size, color, quantity: (prev?.quantity || 0) + quantity })
+    wanted.set(key, {
+      productId,
+      variantKey,
+      size,
+      color,
+      quantity: (prev?.quantity || 0) + quantity,
+    })
   }
 
   const byDoc = new Map() // doc id -> { path -> quantity }
@@ -178,7 +186,9 @@ export function buildStockPatches(lineItems, docs) {
   const skipped = []
 
   for (const w of wanted.values()) {
-    const versions = docs.filter((d) => d?._id === w.productId || d?._id === `drafts.${w.productId}`)
+    const versions = docs.filter(
+      (d) => d?._id === w.productId || d?._id === `drafts.${w.productId}`,
+    )
     if (versions.length === 0) {
       skipped.push(w)
       continue
@@ -192,7 +202,9 @@ export function buildStockPatches(lineItems, docs) {
             variants.find((x) => x?._key === w.variantKey)
           : // Sessions created before checkout sent variant_key: fall back to
             // checkout's old size + colour match. Safe to remove once those are settled.
-            variants.find((x) => String(x?.size || '') === w.size && String(x?.color || '') === w.color)
+            variants.find(
+              (x) => String(x?.size || '') === w.size && String(x?.color || '') === w.color,
+            )
         if (v?._key) add(doc._id, `variants[_key=="${v._key}"].stock`, w.quantity)
         else skipped.push({ ...w, docId: doc._id })
       } else {
@@ -236,7 +248,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   const rawBody = await request.text()
-  const ok = await verifyStripeSignature(rawBody, request.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET)
+  const ok = await verifyStripeSignature(
+    rawBody,
+    request.headers.get('stripe-signature'),
+    env.STRIPE_WEBHOOK_SECRET,
+  )
   if (!ok) return json({ error: 'Invalid signature.' }, 400)
 
   let event
@@ -262,7 +278,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   const productIds = [
-    ...new Set(lineItems.map((li) => String(li?.price?.product?.metadata?.product_id || '').trim()).filter(Boolean)),
+    ...new Set(
+      lineItems
+        .map((li) => String(li?.price?.product?.metadata?.product_id || '').trim())
+        .filter(Boolean),
+    ),
   ]
   const marker = markerId(session.id)
   let state
@@ -276,13 +296,25 @@ export async function onRequestPost({ request, env }) {
 
   const { patches, documents, skipped } = buildStockPatches(lineItems, state.docs)
   if (skipped.length) {
-    console.warn('stripe-webhook: no stock to reduce for', JSON.stringify(skipped), 'session', session.id)
+    console.warn(
+      'stripe-webhook: no stock to reduce for',
+      JSON.stringify(skipped),
+      'session',
+      session.id,
+    )
   }
 
   const mutations = [
     // `create` fails if the marker exists, which fails the whole transaction:
     // the guard against two deliveries of the same event racing each other.
-    { create: { _id: marker, _type: 'stripeCheckout', sessionId: session.id, processedAt: new Date().toISOString() } },
+    {
+      create: {
+        _id: marker,
+        _type: 'stripeCheckout',
+        sessionId: session.id,
+        processedAt: new Date().toISOString(),
+      },
+    },
     ...patches,
   ]
 

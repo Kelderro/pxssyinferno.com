@@ -40,4 +40,5 @@ export async function verifyTurnstile(env, token, remoteIp) {
   }
 }
 
-export const TURNSTILE_FAILED_MESSAGE = 'Please complete the "verify you are human" check and try again.'
+export const TURNSTILE_FAILED_MESSAGE =
+  'Please complete the "verify you are human" check and try again.'

@@ -1,10 +1,10 @@
-import {defineConfig} from 'sanity'
-import {structureTool} from 'sanity/structure'
-import {visionTool} from '@sanity/vision'
-import {schemaTypes} from './schemaTypes'
+import { defineConfig } from 'sanity'
+import { structureTool } from 'sanity/structure'
+import { visionTool } from '@sanity/vision'
+import { schemaTypes } from './schemaTypes'
 
 // 1. Define all singleton document names here
-const singletonTypes = new Set(['about','faq','terms'])
+const singletonTypes = new Set(['about', 'faq', 'terms'])
 const singletonActions = new Set(['publish', 'discardChanges', 'restore'])
 
 export default defineConfig({
@@ -22,7 +22,7 @@ export default defineConfig({
           .items([
             // Automatically lists ALL schema document types EXCEPT singletons
             ...S.documentTypeListItems().filter(
-              (listItem) => !singletonTypes.has(listItem.getId() || '')
+              (listItem) => !singletonTypes.has(listItem.getId() || ''),
             ),
 
             S.divider(),
@@ -50,8 +50,7 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     // Hide singletons from the top-right '+' New Document creation button
-    templates: (templates) =>
-      templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
+    templates: (templates) => templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
   },
 
   document: {

@@ -9,7 +9,11 @@ import {
 } from '../../functions/api/stripe-webhook.js'
 
 const SECRET = 'whsec_test'
-const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: SECRET, SANITY_WRITE_TOKEN: 'sk_sanity' }
+const env = {
+  STRIPE_SECRET_KEY: 'sk_test_x',
+  STRIPE_WEBHOOK_SECRET: SECRET,
+  SANITY_WRITE_TOKEN: 'sk_sanity',
+}
 
 function sign(body: string, t = Math.floor(Date.now() / 1000), secret = SECRET) {
   const sig = createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')
@@ -17,7 +21,11 @@ function sign(body: string, t = Math.floor(Date.now() / 1000), secret = SECRET) 
 }
 
 function lineItem(productId: string, quantity: number, meta: Record<string, string> = {}) {
-  return { id: `li_${productId}_${quantity}`, quantity, price: { product: { metadata: { product_id: productId, ...meta } } } }
+  return {
+    id: `li_${productId}_${quantity}`,
+    quantity,
+    price: { product: { metadata: { product_id: productId, ...meta } } },
+  }
 }
 
 // ─── Fixtures: Sanity documents (published + an open draft) ──────────────────
@@ -58,7 +66,9 @@ function mockFetch() {
       const ids: string[] = JSON.parse(parsed.searchParams.get('$ids') || '[]')
       const marker: string = JSON.parse(parsed.searchParams.get('$marker') || '""')
       const done = hideMarkerOnce ? ((hideMarkerOnce = false), false) : processed.has(marker)
-      return new Response(JSON.stringify({ result: { docs: DOCS.filter((d) => ids.includes(d._id)), done } }))
+      return new Response(
+        JSON.stringify({ result: { docs: DOCS.filter((d) => ids.includes(d._id)), done } }),
+      )
     }
     if (parsed.hostname.endsWith('.api.sanity.io') && parsed.pathname.includes('/data/mutate/')) {
       const body = JSON.parse(String(init?.body))
@@ -66,7 +76,8 @@ function mockFetch() {
       // Mimic Sanity: creating an existing marker fails the whole transaction.
       // The status for that isn't documented, so deliberately not 409 here.
       const marker = body.mutations.find((m: any) => m.create)?.create?._id
-      if (marker && processed.has(marker)) return new Response('{"error":"exists"}', { status: 400 })
+      if (marker && processed.has(marker))
+        return new Response('{"error":"exists"}', { status: 400 })
       if (mutateStatus !== 200) return new Response('{}', { status: mutateStatus })
       if (marker) processed.add(marker)
       return new Response(JSON.stringify({ results: [] }))
@@ -79,14 +90,23 @@ function event(type: string, session: Record<string, unknown>) {
   return JSON.stringify({ id: 'evt_1', type, data: { object: session } })
 }
 
-function post(body: string, signature: string | null = sign(body), envOverride: Record<string, string> = {}) {
+function post(
+  body: string,
+  signature: string | null = sign(body),
+  envOverride: Record<string, string> = {},
+) {
   const headers: Record<string, string> = { 'content-type': 'application/json' }
   if (signature !== null) headers['stripe-signature'] = signature
-  const request = new Request('https://example.test/api/stripe-webhook', { method: 'POST', headers, body })
+  const request = new Request('https://example.test/api/stripe-webhook', {
+    method: 'POST',
+    headers,
+    body,
+  })
   return onRequestPost({ request, env: { ...env, ...envOverride } }) as Promise<Response>
 }
 
-const paid = (id = 'cs_test_1') => event('checkout.session.completed', { id, payment_status: 'paid' })
+const paid = (id = 'cs_test_1') =>
+  event('checkout.session.completed', { id, payment_status: 'paid' })
 
 beforeEach(() => {
   lineItems = []
@@ -123,7 +143,9 @@ describe('verifyStripeSignature', () => {
   })
 
   it('rejects the wrong secret', async () => {
-    expect(await verifyStripeSignature(body, sign(body, undefined, 'whsec_other'), SECRET)).toBe(false)
+    expect(await verifyStripeSignature(body, sign(body, undefined, 'whsec_other'), SECRET)).toBe(
+      false,
+    )
   })
 
   it('rejects an old timestamp (replay)', async () => {
@@ -142,7 +164,10 @@ describe('verifyStripeSignature', () => {
 
 describe('buildStockPatches', () => {
   it('reduces the matching variant on both the published doc and the draft', () => {
-    const { patches, skipped } = buildStockPatches([lineItem('jacket', 1, { size: 'XL', color: 'Black' })], DOCS)
+    const { patches, skipped } = buildStockPatches(
+      [lineItem('jacket', 1, { size: 'XL', color: 'Black' })],
+      DOCS,
+    )
     expect(skipped).toEqual([])
     const path = 'variants[_key=="k-xl"].stock'
     expect(patches).toEqual([
@@ -168,11 +193,17 @@ describe('buildStockPatches', () => {
 
   it('groups different variants of one product into one patch per document', () => {
     const { patches } = buildStockPatches(
-      [lineItem('jacket', 1, { size: 'M', color: 'Black' }), lineItem('jacket', 2, { size: 'XL', color: 'Black' })],
-      DOCS.filter((d) => d._id === 'jacket')
+      [
+        lineItem('jacket', 1, { size: 'M', color: 'Black' }),
+        lineItem('jacket', 2, { size: 'XL', color: 'Black' }),
+      ],
+      DOCS.filter((d) => d._id === 'jacket'),
     )
     expect(patches).toHaveLength(2)
-    expect(patches[1].patch.dec).toEqual({ 'variants[_key=="k-m"].stock': 1, 'variants[_key=="k-xl"].stock': 2 })
+    expect(patches[1].patch.dec).toEqual({
+      'variants[_key=="k-m"].stock': 1,
+      'variants[_key=="k-xl"].stock': 2,
+    })
   })
 
   it('uses variant_key from checkout, even if the variant was renamed after the sale', () => {
@@ -180,10 +211,12 @@ describe('buildStockPatches', () => {
     const docs = [{ _id: 'jacket', variants: [{ _key: 'k-xl', size: 'XXL', color: 'Black' }] }]
     const { patches, skipped } = buildStockPatches(
       [lineItem('jacket', 1, { variant_key: 'k-xl', size: 'XL', color: 'Black' })],
-      docs
+      docs,
     )
     expect(skipped).toEqual([])
-    expect(patches[1]).toEqual({ patch: { id: 'jacket', dec: { 'variants[_key=="k-xl"].stock': 1 } } })
+    expect(patches[1]).toEqual({
+      patch: { id: 'jacket', dec: { 'variants[_key=="k-xl"].stock': 1 } },
+    })
   })
 
   it('never falls back to size/colour when a variant_key is given but not found', () => {
@@ -194,7 +227,7 @@ describe('buildStockPatches', () => {
     ]
     const { patches, skipped } = buildStockPatches(
       [lineItem('jacket', 1, { variant_key: 'k-xl', size: 'XL', color: 'Black' })],
-      docs
+      docs,
     )
     expect(patches.map((p) => p.patch.id)).toEqual(['jacket', 'jacket'])
     expect(skipped).toEqual([expect.objectContaining({ docId: 'drafts.jacket' })])
@@ -203,7 +236,7 @@ describe('buildStockPatches', () => {
   it('skips products that no longer exist or variants that do not match', () => {
     const { patches, skipped } = buildStockPatches(
       [lineItem('gone', 1), lineItem('jacket', 1, { size: 'S', color: 'Black' })],
-      DOCS.filter((d) => d._id === 'jacket')
+      DOCS.filter((d) => d._id === 'jacket'),
     )
     expect(patches).toEqual([])
     expect(skipped).toHaveLength(2)
@@ -212,7 +245,7 @@ describe('buildStockPatches', () => {
   it('ignores line items without product metadata or a valid quantity', () => {
     const { patches, skipped } = buildStockPatches(
       [{ quantity: 1, price: { product: { metadata: {} } } }, lineItem('tee', 0)],
-      DOCS
+      DOCS,
     )
     expect(patches).toEqual([])
     expect(skipped).toEqual([])
@@ -237,12 +270,19 @@ describe('POST /api/stripe-webhook', () => {
 
     expect(mutateBodies).toHaveLength(1)
     const [marker, ...patches] = mutateBodies[0].mutations
-    expect(marker.create).toMatchObject({ _id: 'stripe-checkout.cs_test_1', _type: 'stripeCheckout', sessionId: 'cs_test_1' })
+    expect(marker.create).toMatchObject({
+      _id: 'stripe-checkout.cs_test_1',
+      _type: 'stripeCheckout',
+      sessionId: 'cs_test_1',
+    })
     // setIfMissing then dec for each document, in that order
     expect(patches.map((p) => [p.patch.id, Object.keys(p.patch)[1]])).toEqual([
-      ['jacket', 'setIfMissing'], ['jacket', 'dec'],
-      ['drafts.jacket', 'setIfMissing'], ['drafts.jacket', 'dec'],
-      ['tee', 'setIfMissing'], ['tee', 'dec'],
+      ['jacket', 'setIfMissing'],
+      ['jacket', 'dec'],
+      ['drafts.jacket', 'setIfMissing'],
+      ['drafts.jacket', 'dec'],
+      ['tee', 'setIfMissing'],
+      ['tee', 'dec'],
     ])
   })
 
@@ -270,13 +310,17 @@ describe('POST /api/stripe-webhook', () => {
 
   it('handles delayed payments when they succeed', async () => {
     lineItems = [lineItem('tee', 1)]
-    const res = await post(event('checkout.session.async_payment_succeeded', { id: 'cs_async', payment_status: 'paid' }))
+    const res = await post(
+      event('checkout.session.async_payment_succeeded', { id: 'cs_async', payment_status: 'paid' }),
+    )
     expect(res.status).toBe(200)
     expect(mutateBodies).toHaveLength(1)
   })
 
   it('ignores a completed session that is not paid yet', async () => {
-    const res = await post(event('checkout.session.completed', { id: 'cs_unpaid', payment_status: 'unpaid' }))
+    const res = await post(
+      event('checkout.session.completed', { id: 'cs_unpaid', payment_status: 'unpaid' }),
+    )
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({ ignored: 'checkout.session.completed' })
     expect(mutateBodies).toHaveLength(0)

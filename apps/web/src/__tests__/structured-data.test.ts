@@ -33,8 +33,20 @@ describe('productJsonLd', () => {
       brand: { '@type': 'Brand', name: 'Pussy Inferno' },
     })
     expect(data.offers).toEqual([
-      { '@type': 'Offer', url: URL, priceCurrency: 'EUR', price: '60.00', availability: 'https://schema.org/InStock' },
-      { '@type': 'Offer', url: URL, priceCurrency: 'GBP', price: '52.00', availability: 'https://schema.org/InStock' },
+      {
+        '@type': 'Offer',
+        url: URL,
+        priceCurrency: 'EUR',
+        price: '60.00',
+        availability: 'https://schema.org/InStock',
+      },
+      {
+        '@type': 'Offer',
+        url: URL,
+        priceCurrency: 'GBP',
+        price: '52.00',
+        availability: 'https://schema.org/InStock',
+      },
     ])
   })
 
@@ -54,7 +66,11 @@ describe('productJsonLd', () => {
   })
 
   it('ignores a sale that has not started yet', () => {
-    const data = ld({ salePrice: 45, saleStartDate: '2026-07-01T00:00:00Z', saleEndDate: '2026-07-31T00:00:00Z' })
+    const data = ld({
+      salePrice: 45,
+      saleStartDate: '2026-07-01T00:00:00Z',
+      saleEndDate: '2026-07-31T00:00:00Z',
+    })
     expect(data.offers[0].price).toBe('60.00')
     expect(data.offers[0].priceValidUntil).toBeUndefined()
   })

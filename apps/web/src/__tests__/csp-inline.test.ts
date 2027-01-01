@@ -22,7 +22,7 @@ const offenders = (re: RegExp) =>
     readFileSync(f, 'utf8')
       .split('\n')
       .map((line, i) => (re.test(line) ? `${relative(SRC, f)}:${i + 1}: ${line.trim()}` : null))
-      .filter(Boolean)
+      .filter(Boolean),
   )
 
 describe('markup the CSP would block', () => {

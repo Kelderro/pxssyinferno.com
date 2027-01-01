@@ -1,9 +1,9 @@
-import {defineCliConfig} from 'sanity/cli'
+import { defineCliConfig } from 'sanity/cli'
 
 export default defineCliConfig({
   api: {
     projectId: 'whp8gyuq',
-    dataset: 'production'
+    dataset: 'production',
   },
   deployment: {
     appId: 'zk5vz4liymk0jfnvsd96d4ef',

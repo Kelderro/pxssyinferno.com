@@ -5,12 +5,12 @@ This site now has a small backend implemented as **Cloudflare Pages Functions**
 so there are **no extra npm dependencies** and the static Astro build is
 unchanged. Four endpoints:
 
-| Route                 | Purpose                                                        |
-| --------------------- | -------------------------------------------------------------- |
-| `POST /api/checkout`        | Creates a Stripe Checkout Session for ready-to-ship cart items |
-| `POST /api/custom-request`  | Emails a made-to-order "request a quote" to you (no payment)   |
-| `POST /api/contact`         | Emails a general enquiry to you                                |
-| `POST /api/stripe-webhook`  | Reduces stock in Sanity after a paid checkout (called by Stripe) |
+| Route                      | Purpose                                                          |
+| -------------------------- | ---------------------------------------------------------------- |
+| `POST /api/checkout`       | Creates a Stripe Checkout Session for ready-to-ship cart items   |
+| `POST /api/custom-request` | Emails a made-to-order "request a quote" to you (no payment)     |
+| `POST /api/contact`        | Emails a general enquiry to you                                  |
+| `POST /api/stripe-webhook` | Reduces stock in Sanity after a paid checkout (called by Stripe) |
 
 > Why not store orders/requests in Sanity? The web client queries the
 > `production` dataset unauthenticated, i.e. it is **public-read**. Anything
@@ -23,22 +23,22 @@ unchanged. Four endpoints:
 
 Set these in **Cloudflare Pages → your project → Settings → Environment variables**.
 Mark `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SANITY_WRITE_TOKEN` and `RESEND_API_KEY` as **Secret**. Add them to both
-*Production* and *Preview* as needed.
+_Production_ and _Preview_ as needed.
 
-| Variable | Required | Example | Notes |
-| --- | --- | --- | --- |
-| `STRIPE_SECRET_KEY` | yes (checkout) | `sk_test_…` | Use a **test** key first (`sk_test_`). Swap to `sk_live_` to go live. |
-| `STRIPE_WEBHOOK_SECRET` | yes (stock) | `whsec_…` | Signing secret of the Stripe webhook endpoint (see *Stock* below). |
-| `SANITY_WRITE_TOKEN` | yes (stock) | `sk…` | Sanity API token with **Editor** rights. Server-only. |
-| `RESEND_API_KEY` | yes (forms) | `re_…` | |
-| `TURNSTILE_SECRET_KEY` | recommended (forms) | `0x4AAA…` | Turnstile secret key. When set, the forms need a valid Turnstile token (see section 3a). Mark as **Secret**. |
-| `PUBLIC_TURNSTILE_SITE_KEY` | recommended (forms) | `0x4AAA…` | Turnstile site key, read at **build time** to show the widget. Set it together with the secret. |
-| `CONTACT_TO_EMAIL` | yes (forms) | `info@kelderro.nl` | Where enquiries/requests land. |
-| `CONTACT_FROM_EMAIL` | yes (forms) | `shop@pxssyinferno.com` | Must be a **verified** Resend sender on your domain. |
-| `STRIPE_CURRENCY` | no | `eur` | Fallback only (`eur` or `gbp`). The shopper's €/£ choice is sent with each checkout and wins. |
-| `SITE_URL` | no | `https://pxssyinferno.com` | Set at domain cutover. Used for Stripe success/cancel URLs (falls back to the request origin) and, at build time, for canonical URLs, the sitemap and robots.txt (falls back to `https://pxssyinferno-com.pages.dev`). |
-| `ALLOWED_SHIPPING_COUNTRIES` | no | `NL,BE,DE,FR,GB,US,CA,AU` | Countries offered at checkout. |
-| `SANITY_PROJECT_ID` / `SANITY_DATASET` / `SANITY_API_VERSION` | no | — | Defaults baked in (`whp8gyuq` / `production` / `2026-03-01`). |
+| Variable                                                      | Required            | Example                    | Notes                                                                                                                                                                                                                  |
+| ------------------------------------------------------------- | ------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `STRIPE_SECRET_KEY`                                           | yes (checkout)      | `sk_test_…`                | Use a **test** key first (`sk_test_`). Swap to `sk_live_` to go live.                                                                                                                                                  |
+| `STRIPE_WEBHOOK_SECRET`                                       | yes (stock)         | `whsec_…`                  | Signing secret of the Stripe webhook endpoint (see _Stock_ below).                                                                                                                                                     |
+| `SANITY_WRITE_TOKEN`                                          | yes (stock)         | `sk…`                      | Sanity API token with **Editor** rights. Server-only.                                                                                                                                                                  |
+| `RESEND_API_KEY`                                              | yes (forms)         | `re_…`                     |                                                                                                                                                                                                                        |
+| `TURNSTILE_SECRET_KEY`                                        | recommended (forms) | `0x4AAA…`                  | Turnstile secret key. When set, the forms need a valid Turnstile token (see section 3a). Mark as **Secret**.                                                                                                           |
+| `PUBLIC_TURNSTILE_SITE_KEY`                                   | recommended (forms) | `0x4AAA…`                  | Turnstile site key, read at **build time** to show the widget. Set it together with the secret.                                                                                                                        |
+| `CONTACT_TO_EMAIL`                                            | yes (forms)         | `info@kelderro.nl`         | Where enquiries/requests land.                                                                                                                                                                                         |
+| `CONTACT_FROM_EMAIL`                                          | yes (forms)         | `shop@pxssyinferno.com`    | Must be a **verified** Resend sender on your domain.                                                                                                                                                                   |
+| `STRIPE_CURRENCY`                                             | no                  | `eur`                      | Fallback only (`eur` or `gbp`). The shopper's €/£ choice is sent with each checkout and wins.                                                                                                                          |
+| `SITE_URL`                                                    | no                  | `https://pxssyinferno.com` | Set at domain cutover. Used for Stripe success/cancel URLs (falls back to the request origin) and, at build time, for canonical URLs, the sitemap and robots.txt (falls back to `https://pxssyinferno-com.pages.dev`). |
+| `ALLOWED_SHIPPING_COUNTRIES`                                  | no                  | `NL,BE,DE,FR,GB,US,CA,AU`  | Countries offered at checkout.                                                                                                                                                                                         |
+| `SANITY_PROJECT_ID` / `SANITY_DATASET` / `SANITY_API_VERSION` | no                  | —                          | Defaults baked in (`whp8gyuq` / `production` / `2026-03-01`).                                                                                                                                                          |
 
 For **local** testing, copy `.dev.vars.example` → `.dev.vars` (gitignored).
 
@@ -94,6 +94,7 @@ One-off Stripe Dashboard setup:
    payment should be in the GBP balance and the € one in the EUR balance.
 
 ### Stock: reduced automatically after payment (webhook)
+
 `POST /api/stripe-webhook` reduces stock in Sanity once Stripe confirms a
 payment, so a sold piece can't be bought again. It handles
 `checkout.session.completed` (when paid) and
@@ -115,14 +116,14 @@ the next deploy (checkout still refuses an out-of-stock piece either way).
 One-off setup:
 
 1. **Sanity token.** [sanity.io/manage](https://www.sanity.io/manage) → this
-   project → **API → Tokens** → *Add API token*, permission **Editor**. Set it as
+   project → **API → Tokens** → _Add API token_, permission **Editor**. Set it as
    the `SANITY_WRITE_TOKEN` secret. Never put it in a `PUBLIC_` variable.
-2. **Stripe endpoint.** Stripe Dashboard → **Developers → Webhooks** → *Add
-   endpoint*:
+2. **Stripe endpoint.** Stripe Dashboard → **Developers → Webhooks** → _Add
+   endpoint_:
    - **URL:** `https://pxssyinferno.com/api/stripe-webhook`
    - **Events:** `checkout.session.completed`, `checkout.session.async_payment_succeeded`
-   Copy the endpoint's **signing secret** (`whsec_…`) into `STRIPE_WEBHOOK_SECRET`.
-   Test mode and live mode have separate endpoints and secrets.
+     Copy the endpoint's **signing secret** (`whsec_…`) into `STRIPE_WEBHOOK_SECRET`.
+     Test mode and live mode have separate endpoints and secrets.
 3. **Check it.** Make a test purchase, then look at the endpoint in Stripe: the
    event should show `200`, and the product's stock in the Studio should be one
    lower. A failed delivery (`5xx`) is retried by Stripe automatically.
@@ -153,7 +154,7 @@ Both forms (`/api/contact`, `/api/custom-request`) send email, so a script
 posting to them could burn the Resend quota and flood the inbox. Besides the
 hidden honeypot field, they can require a Cloudflare Turnstile check:
 
-1. Cloudflare dashboard → **Turnstile** → *Add widget*. Hostnames:
+1. Cloudflare dashboard → **Turnstile** → _Add widget_. Hostnames:
    `pxssyinferno-com.pages.dev` and `pxssyinferno.com` (add
    `localhost` for local testing). Widget mode: **Managed**.
 2. Set `PUBLIC_TURNSTILE_SITE_KEY` (build-time) and `TURNSTILE_SECRET_KEY`
@@ -167,8 +168,8 @@ For local testing use Cloudflare's always-pass test keys: site key
 `1x00000000000000000000AA` (in `.env`) and secret
 `1x0000000000000000000000000000000AA` (in `.dev.vars`).
 
-**Optional, dashboard only:** a rate-limiting rule (Security → WAF → *Rate
-limiting rules*) for `POST` requests to `/api/contact` and
+**Optional, dashboard only:** a rate-limiting rule (Security → WAF → _Rate
+limiting rules_) for `POST` requests to `/api/contact` and
 `/api/custom-request`, e.g. 5 requests per minute per IP, adds a second
 layer. Note that rules apply to your own domain's zone, not to
 `*.pages.dev`, so set this up after the domain cutover.
@@ -192,7 +193,8 @@ If your Pages "root directory" is the repo root instead of `apps/web`, move the
 ## 5. Local testing
 
 Functions don't run under `astro dev`. Build once, then serve the static output
-+ functions together with Wrangler:
+
+- functions together with Wrangler:
 
 ```sh
 pnpm build

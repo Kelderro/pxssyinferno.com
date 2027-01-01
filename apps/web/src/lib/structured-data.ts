@@ -86,9 +86,11 @@ function offerFor(p: Product, currency: Currency, url: string, now: number) {
 export function productJsonLd(
   p: Product,
   opts: { url: string; images?: string[]; description?: string },
-  now: number = Date.now()
+  now: number = Date.now(),
 ) {
-  const offers = CURRENCIES.filter((c) => hasPriceIn(p, c, now)).map((c) => offerFor(p, c, opts.url, now))
+  const offers = CURRENCIES.filter((c) => hasPriceIn(p, c, now)).map((c) =>
+    offerFor(p, c, opts.url, now),
+  )
   const description = opts.description || portableTextToPlain(p.description)
   return {
     '@context': SCHEMA,

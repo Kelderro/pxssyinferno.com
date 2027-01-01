@@ -56,6 +56,11 @@ test.describe('Desktop navigation', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     await expect(page.locator('#mobile-menu-btn')).toBeHidden()
-    await expect(page.locator('header nav[aria-label="Main"]').first().getByRole('link', { name: 'Shop', exact: true })).toBeVisible()
+    await expect(
+      page
+        .locator('header nav[aria-label="Main"]')
+        .first()
+        .getByRole('link', { name: 'Shop', exact: true }),
+    ).toBeVisible()
   })
 })

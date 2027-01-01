@@ -10,13 +10,6 @@ const alt: string = node.alt || ''
 ---
 
 <figure class="my-8">
-  <img
-    {...img}
-    alt={alt}
-    class="w-full h-auto border border-brand-border"
-    loading="lazy"
-  />
-  {alt && (
-    <figcaption class="mt-2 text-xs text-brand-muted text-center">{alt}</figcaption>
-  )}
+  <img {...img} alt={alt} class="w-full h-auto border border-brand-border" loading="lazy" />
+  {alt && <figcaption class="mt-2 text-xs text-brand-muted text-center">{alt}</figcaption>}
 </figure>

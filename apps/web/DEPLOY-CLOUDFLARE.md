@@ -12,14 +12,14 @@ Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** →
 (Alternative without Git: build locally with `pnpm build`, then
 `npx wrangler pages deploy dist --project-name pxssyinferno`.)
 
-## 2. Build settings  (the monorepo bits matter)
+## 2. Build settings (the monorepo bits matter)
 
-| Setting | Value |
-| --- | --- |
-| **Framework preset** | None (or Astro) |
-| **Root directory** (Advanced) | `apps/web` |
-| **Build command** | `pnpm build` |
-| **Build output directory** | `dist` |
+| Setting                       | Value           |
+| ----------------------------- | --------------- |
+| **Framework preset**          | None (or Astro) |
+| **Root directory** (Advanced) | `apps/web`      |
+| **Build command**             | `pnpm build`    |
+| **Build output directory**    | `dist`          |
 
 - Because the **root directory is `apps/web`**, the `functions/` folder is found
   at `apps/web/functions` automatically — nothing else to configure for the API.
@@ -36,6 +36,7 @@ you want preview deploys to work). `.env` is gitignored, so the Sanity values
 below MUST be set here or the build can't fetch products.
 
 **Build-time (public — the Astro build reads these):**
+
 ```
 PUBLIC_SANITY_PROJECT_ID = whp8gyuq
 PUBLIC_SANITY_DATASET     = production
@@ -44,6 +45,7 @@ PUBLIC_TURNSTILE_SITE_KEY = 0x4AAA...   (form bot check; see PAYMENTS-SETUP.md, 
 ```
 
 **Runtime secrets (the Functions read these — mark as "Encrypt"):**
+
 ```
 STRIPE_SECRET_KEY   = sk_test_...        (swap to sk_live_ when going live)
 STRIPE_WEBHOOK_SECRET = whsec_...       (Stripe webhook endpoint, see PAYMENTS-SETUP.md)
@@ -55,6 +57,7 @@ CONTACT_FROM_EMAIL  = shop@pxssyinferno.com   (verified Resend sender domain)
 ```
 
 **Optional (defaults exist):**
+
 ```
 SITE_URL                   = https://pxssyinferno.com   (set at cutover, see §5; default https://pxssyinferno-com.pages.dev)
 STRIPE_CURRENCY            = eur   (fallback only; the shopper's €/£ choice wins)
@@ -65,12 +68,13 @@ ALLOWED_SHIPPING_COUNTRIES = NL,BE,DE,FR,GB,US,CA,AU
 
 Trigger the deploy (automatic on the first connect, or push a commit). It
 publishes to `https://<project>.pages.dev`. On that URL, verify:
+
 - Pages render and products load (confirms Sanity build-time env vars).
 - A **test** checkout redirects to Stripe (confirms STRIPE_SECRET_KEY + the
   `/api/checkout` function). Card `4242 4242 4242 4242`.
 - The contact form and a custom request send email (confirms Resend vars).
 
-## 5. Custom domain  (cutover — read first)
+## 5. Custom domain (cutover — read first)
 
 Settings → **Custom domains** → add `pxssyinferno.com` (and `www`).
 
@@ -90,12 +94,13 @@ After the domain is live:
 
    Until it's set, all of these use `https://pxssyinferno-com.pages.dev`, so
    search engines index that address in the meantime.
+
 2. Redirect the old address to the domain so search results and shared links
    move over. `pages.dev` isn't in your zone, so zone Redirect Rules can't do
    this; use an account-level **Bulk Redirect** (Cloudflare dashboard →
    **Bulk Redirects**): source `pxssyinferno-com.pages.dev`, target
-   `https://pxssyinferno.com`, status **301**, with *Preserve query string*,
-   *Subpath matching* and *Preserve path suffix* on, and *Include subdomains*
+   `https://pxssyinferno.com`, status **301**, with _Preserve query string_,
+   _Subpath matching_ and _Preserve path suffix_ on, and _Include subdomains_
    **off**, so branch previews (`<branch>.pxssyinferno-com.pages.dev`) keep
    working. Cloudflare already marks those previews `noindex`.
 3. Switch `STRIPE_SECRET_KEY` to your live key once you've completed Stripe
@@ -108,6 +113,7 @@ your sending domain in Resend. Apple Pay/Google Pay need no domain file because
 checkout is Stripe-hosted.
 
 ## Security headers
+
 `public/_headers` sets HSTS, `X-Frame-Options`/`frame-ancestors`, `nosniff`,
 `Referrer-Policy`, COOP and `Permissions-Policy` on every response. The
 script/style Content-Security-Policy is a per-page `<meta>` that Astro generates
@@ -128,6 +134,7 @@ the zone settings (DNS, redirects, rules for hostnames that Pages doesn't serve)
 can be managed as code with OpenTofu, the way kelderro.nl does in `infra/`.
 
 ## Redeploys
+
 Every push to the connected branch rebuilds and redeploys. Changing a secret
 requires a new deployment to take effect (Deployments → Retry, or push a commit).
 The Sanity **Studio** is not part of this Pages project. GitHub Actions deploys
@@ -139,6 +146,7 @@ The website itself is built and deployed by Cloudflare Pages through its own
 Git connection, not by GitHub Actions.
 
 ## Rebuild when content changes in Sanity
+
 The site is static: products, prices and pages are read from Sanity **at build
 time**. Publishing a change in Sanity does nothing to the live site until the
 next build, unless a webhook triggers one.
@@ -151,17 +159,17 @@ until the rebuild.
 Set it up once (no code, no GitHub Action needed):
 
 1. **Cloudflare deploy hook.** Pages project → **Settings → Builds → Deploy
-   hooks** → *Add deploy hook*. Name it `sanity`, branch `main`. Copy the URL.
+   hooks** → _Add deploy hook_. Name it `sanity`, branch `main`. Copy the URL.
    Treat it as a secret: anyone with it can trigger builds.
 2. **Sanity webhook.** [sanity.io/manage](https://www.sanity.io/manage) → this
-   project → **API → Webhooks** → *Create webhook*:
+   project → **API → Webhooks** → _Create webhook_:
    - **URL:** the deploy hook URL from step 1
    - **Dataset:** `production`
    - **Trigger on:** Create, Update, Delete
    - **Filter (optional):** `_type in ["product", "faq", "about", "terms"]`, so
      only content the site renders triggers a build
    - **HTTP method:** `POST`; leave projection, headers and secret empty
-   - **Drafts:** leave off, so only *published* changes trigger a build
+   - **Drafts:** leave off, so only _published_ changes trigger a build
 3. **Test it.** Publish a small change in the Studio, then check that a new
    deployment appears under the Pages project's **Deployments** (a minute or so).
 

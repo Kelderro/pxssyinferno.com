@@ -11,10 +11,13 @@ import Layout from '../../layouts/Layout.astro'
       Thank You
     </h1>
     <p class="text-brand-muted text-sm max-w-md mx-auto mb-10">
-      Your order is confirmed and a receipt is on its way to your email.
-      Every piece is hand-finished — we'll be in touch with shipping details shortly.
+      Your order is confirmed and a receipt is on its way to your email. Every piece is
+      hand-finished — we'll be in touch with shipping details shortly.
     </p>
-    <a href="/" class="inline-block py-4 px-10 bg-brand-red text-black font-display text-lg uppercase tracking-widest hover:bg-white transition">
+    <a
+      href="/"
+      class="inline-block py-4 px-10 bg-brand-red text-black font-display text-lg uppercase tracking-widest hover:bg-white transition"
+    >
       Back to Shop
     </a>
   </section>
@@ -22,5 +25,7 @@ import Layout from '../../layouts/Layout.astro'
 
 <script>
   // Clear the cart once the customer lands on the confirmation page.
-  try { localStorage.removeItem('pi_cart') } catch {}
+  try {
+    localStorage.removeItem('pi_cart')
+  } catch {}
 </script>
