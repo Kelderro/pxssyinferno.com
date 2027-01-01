@@ -7,10 +7,14 @@
     "dev:studio": "pnpm --filter studio dev",
     "dev": "concurrently \"pnpm dev:web\" \"pnpm dev:studio\"",
     "build": "pnpm --filter web build && pnpm --filter studio build",
-    "check": "pnpm --filter studio lint && pnpm run build && pnpm --filter web test:unit && pnpm --filter web test:e2e --reporter=line"
+    "check": "pnpm --filter studio lint && pnpm run build && pnpm --filter web test:unit && pnpm --filter web test:e2e --reporter=line",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2"
   },
   "engines": {
     "node": ">=24.0.0"
