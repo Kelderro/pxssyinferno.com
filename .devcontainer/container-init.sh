@@ -28,6 +28,7 @@ ALLOWED_HOSTS=(
     anthropic.gallerycdn.vsassets.io
     astro-build.gallerycdn.vsassets.io
     dbaeumer.gallerycdn.vsassets.io
+    esbenp.gallerycdn.vsassets.io
     # GitHub. The rest of its addresses come from api.github.com/meta
     api.github.com
 )

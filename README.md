@@ -117,6 +117,16 @@ The end-to-end tests run against the last build: run `pnpm --filter web build` f
 
 The smoke tests check a real deployment, including the API functions, without placing orders or sending email. CI runs them on the Cloudflare Pages deployment of every commit. Locally they use `npx wrangler pages dev dist` (see [above](#testing-the-api-functions-locally)), or any other URL in `PLAYWRIGHT_BASE_URL`.
 
+### Formatting
+
+Prettier formats the code in three places:
+
+1. **On save** in VS Code, with the recommended Prettier extension.
+2. **On commit**, by a Git hook that formats the files in the commit. `pnpm install` sets it up, separately on Windows and in the dev container.
+3. **In CI**, which only checks. Fix a failure with `pnpm run format`.
+
+The hook is [.husky/pre-commit](.husky/pre-commit). It also runs on Windows when you commit there, so review changes to it, as with the files in [ADR 0001](docs/adr/0001-run-claude-code-in-a-closed-dev-container.md).
+
 ## API endpoints
 
 | Route                      | Purpose                                                        |

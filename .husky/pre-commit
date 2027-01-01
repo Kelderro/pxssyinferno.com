@@ -1,0 +1,10 @@
+# Formats the files in this commit with Prettier ("lint-staged" in package.json).
+# Git uses this hook after `pnpm install`. Windows and the dev container have
+# their own node_modules, so don't block a commit where nothing is installed:
+# CI checks the formatting anyway.
+if [ ! -e node_modules/.bin/lint-staged ]; then
+  echo "Formatting skipped: run 'pnpm install' first to format on commit."
+  exit 0
+fi
+
+node_modules/.bin/lint-staged

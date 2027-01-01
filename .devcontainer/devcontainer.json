@@ -67,7 +67,8 @@
         "vscode": {
             "extensions": [
                 "astro-build.astro-vscode", // Official Astro support
-                "dbaeumer.vscode-eslint" // Linting
+                "dbaeumer.vscode-eslint", // Linting
+                "esbenp.prettier-vscode" // Format on save, see .vscode/settings.json
             ],
             "settings": {
                 // Don't hand VS Code's GitHub login to Git in the container
