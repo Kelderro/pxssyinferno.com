@@ -5,8 +5,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // can unit-test validation, honeypot and response shapes without a live network.
 
 const escapeHtml = (s: string) =>
-  String(s || '').replace(/[&<>"']/g, (c: string) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] ?? c)
+  String(s || '').replace(
+    /[&<>"']/g,
+    (c: string) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
   )
 
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || ''))
@@ -16,7 +18,7 @@ interface ContactPayload {
   email?: string
   subject?: string
   message?: string
-  company?: string  // honeypot
+  company?: string // honeypot
 }
 
 interface Env {
@@ -38,13 +40,16 @@ async function handleContact(payload: ContactPayload, env: Env): Promise<Handler
   // Honeypot
   if (payload?.company) return { status: 200, body: { ok: true } }
 
-  const name    = String(payload?.name    || '').trim()
-  const email   = String(payload?.email   || '').trim()
+  const name = String(payload?.name || '').trim()
+  const email = String(payload?.email || '').trim()
   const subject = String(payload?.subject || '').trim()
   const message = String(payload?.message || '').trim()
 
   if (!name || !isEmail(email) || message.length < 5) {
-    return { status: 400, body: { error: 'Please provide your name, a valid email, and a message.' } }
+    return {
+      status: 400,
+      body: { error: 'Please provide your name, a valid email, and a message.' },
+    }
   }
   if (message.length > 5000) {
     return { status: 400, body: { error: 'Message is too long.' } }
@@ -56,14 +61,14 @@ async function handleContact(payload: ContactPayload, env: Env): Promise<Handler
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 const validEnv: Env = {
-  RESEND_API_KEY:      're_test_key',
-  CONTACT_TO_EMAIL:    'to@example.com',
-  CONTACT_FROM_EMAIL:  'from@example.com',
+  RESEND_API_KEY: 're_test_key',
+  CONTACT_TO_EMAIL: 'to@example.com',
+  CONTACT_FROM_EMAIL: 'from@example.com',
 }
 
 const validPayload: ContactPayload = {
-  name:    'Jane Doe',
-  email:   'jane@example.com',
+  name: 'Jane Doe',
+  email: 'jane@example.com',
   message: 'Hello, I would like to commission a jacket.',
 }
 
@@ -125,7 +130,9 @@ describe('contact API handler', () => {
 
   describe('escapeHtml helper', () => {
     it('escapes all five HTML special characters', () => {
-      expect(escapeHtml('<script>&"\'</script>')).toBe('&lt;script&gt;&amp;&quot;&#39;&lt;/script&gt;')
+      expect(escapeHtml('<script>&"\'</script>')).toBe(
+        '&lt;script&gt;&amp;&quot;&#39;&lt;/script&gt;',
+      )
     })
 
     it('leaves safe strings unchanged', () => {

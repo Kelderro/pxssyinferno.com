@@ -5,28 +5,28 @@ import CurrencyToggle from '../components/CurrencyToggle.astro'
 import { Font } from 'astro:assets'
 
 interface Props {
-  title?: string;
-  description?: string;
+  title?: string
+  description?: string
   /** Absolute share image for this page (e.g. a product photo). */
-  image?: string;
+  image?: string
   /** og:type, e.g. "product" on product pages. */
-  ogType?: string;
+  ogType?: string
   /** Keep this page out of search results (404 page). Also drops the canonical. */
-  noindex?: boolean;
+  noindex?: boolean
 }
 
-const { 
-  title = "Pussy Inferno | Hand-Painted Wearable Art", 
-  description = "Unique, hand-painted apparel drops and custom statement pieces.",
-  ogType = "website",
+const {
+  title = 'Pussy Inferno | Hand-Painted Wearable Art',
+  description = 'Unique, hand-painted apparel drops and custom statement pieces.',
+  ogType = 'website',
   noindex = false,
-} = Astro.props;
-const pageImage = Astro.props.image;
+} = Astro.props
+const pageImage = Astro.props.image
 // Fallback share image so every page has an absolute og:image.
-const ogImage = pageImage || new URL('/icon-512.png', Astro.site).href;
+const ogImage = pageImage || new URL('/icon-512.png', Astro.site).href
 // Canonical: this page on the production origin (astro.config.mjs `site`),
 // with no query string. Preview deploys point here too.
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href
 
 // Single source for the header links (desktop nav + mobile menu)
 const navLinks = [
@@ -34,13 +34,13 @@ const navLinks = [
   { href: '/faq', label: 'FAQ' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
-];
+]
 // Inlined as-is; its SHA-256 is added to the CSP in astro.config.mjs (Astro
 // doesn't hash is:inline scripts itself).
 import currencyInit from '../scripts/currency-init.js?raw'
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" class="bg-brand-black text-white antialiased">
   <head>
     <meta charset="UTF-8" />
@@ -58,7 +58,7 @@ import currencyInit from '../scripts/currency-init.js?raw'
     <meta property="og:type" content={ogType} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content={pageImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:card" content={pageImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
@@ -76,23 +76,37 @@ import currencyInit from '../scripts/currency-init.js?raw'
     <Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
   </head>
   <body class="min-h-screen flex flex-col justify-between selection:bg-brand-red selection:text-black">
-    
     <!-- Top Bar -->
     <div class="bg-brand-red text-black text-xs font-black tracking-widest uppercase py-1.5 px-4 text-center">
-       🔥 HAND-PAINTED. NO COPIES. NO COMPROMISE. 🔥
+      🔥 HAND-PAINTED. NO COPIES. NO COMPROMISE. 🔥
     </div>
 
     <!-- Header / Navbar -->
     <header class="border-b border-brand-border bg-brand-black/80 backdrop-blur-md sticky top-0 z-40">
       <div class="max-w-7xl mx-auto px-4 md:px-6 h-20 flex items-center justify-between gap-3">
-        <a href="/" class="flex items-center gap-2 md:gap-3 min-w-0 text-base sm:text-lg md:text-3xl font-display tracking-wider text-brand-red uppercase hover:opacity-90 transition whitespace-nowrap">
-          <img src="/logo-44.webp" srcset="/logo-44.webp 1x, /logo-88.webp 2x, /logo-132.webp 3x" alt="Pussy Inferno logo" width="44" height="44" class="h-11 w-11 shrink-0 object-contain" />
+        <a
+          href="/"
+          class="flex items-center gap-2 md:gap-3 min-w-0 text-base sm:text-lg md:text-3xl font-display tracking-wider text-brand-red uppercase hover:opacity-90 transition whitespace-nowrap"
+        >
+          <img
+            src="/logo-44.webp"
+            srcset="/logo-44.webp 1x, /logo-88.webp 2x, /logo-132.webp 3x"
+            alt="Pussy Inferno logo"
+            width="44"
+            height="44"
+            class="h-11 w-11 shrink-0 object-contain"
+          />
           <span class="max-[370px]:sr-only">PUSSY INFERNO</span>
         </a>
 
-        <nav aria-label="Main" class="hidden md:flex items-center space-x-8 text-sm font-bold tracking-wider uppercase">
+        <nav
+          aria-label="Main"
+          class="hidden md:flex items-center space-x-8 text-sm font-bold tracking-wider uppercase"
+        >
           {navLinks.map((link) => (
-            <a href={link.href} class="hover:text-brand-red transition">{link.label}</a>
+            <a href={link.href} class="hover:text-brand-red transition">
+              {link.label}
+            </a>
           ))}
         </nav>
 
@@ -104,11 +118,28 @@ import currencyInit from '../scripts/currency-init.js?raw'
             id="open-cart-btn"
             class="relative border border-brand-border px-3 md:px-4 h-11 text-xs font-bold uppercase tracking-widest hover:border-brand-red transition flex items-center gap-2"
           >
-            <svg class="md:hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
-              <path d="M5 8h14l-1 13H6L5 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" />
+            <svg
+              class="md:hidden"
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="square"
+              aria-hidden="true"
+            >
+              <path d="M5 8h14l-1 13H6L5 8z" />
+              <path d="M9 8V6a3 3 0 0 1 6 0v2" />
             </svg>
             <span class="max-md:sr-only">Cart</span>
-            <span id="cart-count-badge" class="bg-brand-red text-black px-1.5 py-0.5 rounded-full text-[10px] font-black">0</span>
+            <span
+              id="cart-count-badge"
+              class="bg-brand-red text-black px-1.5 py-0.5 rounded-full text-[10px] font-black"
+            >
+              0
+            </span>
           </button>
 
           <!-- Mobile Menu Toggle -->
@@ -120,10 +151,33 @@ import currencyInit from '../scripts/currency-init.js?raw'
             aria-expanded="false"
             aria-controls="mobile-menu"
           >
-            <svg data-icon="open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+            <svg
+              data-icon="open"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="square"
+              aria-hidden="true"
+            >
               <path d="M3 6h18M3 12h18M3 18h18" />
             </svg>
-            <svg data-icon="close" class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+            <svg
+              data-icon="close"
+              class="hidden"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="square"
+              aria-hidden="true"
+            >
               <path d="M5 5l14 14M19 5L5 19" />
             </svg>
           </button>
@@ -139,7 +193,12 @@ import currencyInit from '../scripts/currency-init.js?raw'
         <ul class="px-4 py-2 text-sm font-bold tracking-wider uppercase">
           {navLinks.map((link) => (
             <li class="border-b border-brand-border/50 last:border-b-0">
-              <a href={link.href} class="flex items-center min-h-12 hover:text-brand-red transition">{link.label}</a>
+              <a
+                href={link.href}
+                class="flex items-center min-h-12 hover:text-brand-red transition"
+              >
+                {link.label}
+              </a>
             </li>
           ))}
         </ul>
@@ -166,27 +225,57 @@ import currencyInit from '../scripts/currency-init.js?raw'
         </div>
 
         <div>
-          <h3 class="text-xs font-black uppercase tracking-widest text-neutral-400 mb-4">Navigation</h3>
+          <h3 class="text-xs font-black uppercase tracking-widest text-neutral-400 mb-4">
+            Navigation
+          </h3>
           <ul class="space-y-2 text-sm font-semibold">
-            <li><a href="/shop" class="hover:text-brand-red transition">Shop Collection</a></li>
-            <li><a href="/about" class="hover:text-brand-red transition">Our Story</a></li>
-            <li><a href="/faq" class="hover:text-brand-red transition">Care & FAQs</a></li>
+            <li>
+              <a href="/shop" class="hover:text-brand-red transition">
+                Shop Collection
+              </a>
+            </li>
+            <li>
+              <a href="/about" class="hover:text-brand-red transition">
+                Our Story
+              </a>
+            </li>
+            <li>
+              <a href="/faq" class="hover:text-brand-red transition">
+                Care & FAQs
+              </a>
+            </li>
           </ul>
         </div>
 
         <div>
           <h3 class="text-xs font-black uppercase tracking-widest text-neutral-400 mb-4">Legal</h3>
           <ul class="space-y-2 text-sm font-semibold">
-            <li><a href="/terms" class="hover:text-brand-red transition">Terms & Conditions</a></li>
-            <li><a href="/contact" class="hover:text-brand-red transition">Custom Enquiries</a></li>
+            <li>
+              <a href="/terms" class="hover:text-brand-red transition">
+                Terms & Conditions
+              </a>
+            </li>
+            <li>
+              <a href="/contact" class="hover:text-brand-red transition">
+                Custom Enquiries
+              </a>
+            </li>
           </ul>
         </div>
 
         <div>
-          <h3 class="text-xs font-black uppercase tracking-widest text-neutral-400 mb-4">Newsletter</h3>
+          <h3 class="text-xs font-black uppercase tracking-widest text-neutral-400 mb-4">
+            Newsletter
+          </h3>
           <div class="flex">
-            <input type="email" placeholder="YOUR EMAIL" class="bg-brand-card border border-brand-border text-xs px-3 py-2 text-white focus:outline-none focus:border-brand-red w-full" />
-            <button class="bg-brand-red text-black text-xs font-black px-4 hover:bg-white transition">JOIN</button>
+            <input
+              type="email"
+              placeholder="YOUR EMAIL"
+              class="bg-brand-card border border-brand-border text-xs px-3 py-2 text-white focus:outline-none focus:border-brand-red w-full"
+            />
+            <button class="bg-brand-red text-black text-xs font-black px-4 hover:bg-white transition">
+              JOIN
+            </button>
           </div>
         </div>
       </div>
@@ -198,7 +287,6 @@ import currencyInit from '../scripts/currency-init.js?raw'
 
     <!-- Slide-over Cart Drawer Component -->
     <CartDrawer />
-
   </body>
 </html>
 
@@ -218,7 +306,11 @@ import currencyInit from '../scripts/currency-init.js?raw'
   window.addEventListener('currency-change', syncCurrencyButtons)
   // Another tab changed the currency
   window.addEventListener('storage', (e) => {
-    if (e.key === 'pi_currency' && (e.newValue === 'eur' || e.newValue === 'gbp') && e.newValue !== piCurrency?.get()) {
+    if (
+      e.key === 'pi_currency' &&
+      (e.newValue === 'eur' || e.newValue === 'gbp') &&
+      e.newValue !== piCurrency?.get()
+    ) {
       piCurrency?.set(e.newValue)
     }
   })

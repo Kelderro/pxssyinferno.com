@@ -59,7 +59,8 @@ export const product = defineType({
       name: 'salePriceGbp',
       title: 'Sale / Discounted Price (£)',
       type: 'number',
-      description: 'Leave empty if the product is not on sale in £. Uses the same sale start/end dates as the € sale.',
+      description:
+        'Leave empty if the product is not on sale in £. Uses the same sale start/end dates as the € sale.',
       validation: (Rule) =>
         Rule.custom((salePriceGbp, context) => {
           const doc = context.document as any
@@ -123,7 +124,8 @@ export const product = defineType({
       name: 'variants',
       title: 'Product Variants (Color, Size & Stock)',
       type: 'array',
-      description: 'Used for Ready-to-Ship pieces. Sizes and sold-out status are derived from these variants.',
+      description:
+        'Used for Ready-to-Ship pieces. Sizes and sold-out status are derived from these variants.',
       of: [
         {
           type: 'object',
@@ -212,7 +214,11 @@ export const product = defineType({
         '(e.g. Fabric, Colour, Fit, Size, Studs). Choices can add to the starting price as an estimate.',
       initialValue: [
         {
-          _type: 'optionGroup', _key: 'fabric', label: 'Fabric / Material', required: true, showSwatches: false,
+          _type: 'optionGroup',
+          _key: 'fabric',
+          label: 'Fabric / Material',
+          required: true,
+          showSwatches: false,
           choices: [
             { _type: 'choice', _key: 'faux', label: 'Faux Leather', priceDelta: 20 },
             { _type: 'choice', _key: 'real', label: 'Real Leather', priceDelta: 80 },
@@ -221,15 +227,29 @@ export const product = defineType({
           ],
         },
         {
-          _type: 'optionGroup', _key: 'colour', label: 'Jacket Colour', required: true, showSwatches: true,
+          _type: 'optionGroup',
+          _key: 'colour',
+          label: 'Jacket Colour',
+          required: true,
+          showSwatches: true,
           choices: [
             { _type: 'choice', _key: 'red', label: 'Red', priceDelta: 20, swatchColor: '#b00000' },
-            { _type: 'choice', _key: 'black', label: 'Black', priceDelta: 0, swatchColor: '#000000' },
+            {
+              _type: 'choice',
+              _key: 'black',
+              label: 'Black',
+              priceDelta: 0,
+              swatchColor: '#000000',
+            },
             { _type: 'choice', _key: 'grey', label: 'Grey', priceDelta: 0, swatchColor: '#808080' },
           ],
         },
         {
-          _type: 'optionGroup', _key: 'fit', label: 'Fit', required: true, showSwatches: false,
+          _type: 'optionGroup',
+          _key: 'fit',
+          label: 'Fit',
+          required: true,
+          showSwatches: false,
           choices: [
             { _type: 'choice', _key: 'cropped', label: 'Cropped', priceDelta: 0 },
             { _type: 'choice', _key: 'fitted', label: 'Fitted', priceDelta: 0 },
@@ -239,7 +259,11 @@ export const product = defineType({
           ],
         },
         {
-          _type: 'optionGroup', _key: 'size', label: 'Size', required: true, showSwatches: false,
+          _type: 'optionGroup',
+          _key: 'size',
+          label: 'Size',
+          required: true,
+          showSwatches: false,
           choices: [
             { _type: 'choice', _key: 'xs', label: 'XS', priceDelta: 0 },
             { _type: 'choice', _key: 's', label: 'S', priceDelta: 0 },
@@ -250,7 +274,11 @@ export const product = defineType({
           ],
         },
         {
-          _type: 'optionGroup', _key: 'studs', label: 'Studs', required: true, showSwatches: false,
+          _type: 'optionGroup',
+          _key: 'studs',
+          label: 'Studs',
+          required: true,
+          showSwatches: false,
           choices: [
             { _type: 'choice', _key: 'studs-yes', label: 'Yes', priceDelta: 5 },
             { _type: 'choice', _key: 'studs-no', label: 'No', priceDelta: 0 },
@@ -280,7 +308,8 @@ export const product = defineType({
               title: 'Show colour swatches?',
               type: 'boolean',
               initialValue: false,
-              description: 'If on, each choice renders as a colour swatch using its Swatch Colour below.',
+              description:
+                'If on, each choice renders as a colour swatch using its Swatch Colour below.',
             },
             {
               name: 'choices',
@@ -303,7 +332,8 @@ export const product = defineType({
                       title: 'Added Price (€)',
                       type: 'number',
                       initialValue: 0,
-                      description: 'Amount this choice adds to the starting price. Use 0 for no change.',
+                      description:
+                        'Amount this choice adds to the starting price. Use 0 for no change.',
                     },
                     {
                       name: 'priceDeltaGbp',
@@ -317,7 +347,11 @@ export const product = defineType({
                         Rule.custom((priceDeltaGbp, context) => {
                           const choice = context.parent as any
                           const doc = context.document as any
-                          if (doc?.priceGbp && Number(choice?.priceDelta) > 0 && priceDeltaGbp == null) {
+                          if (
+                            doc?.priceGbp &&
+                            Number(choice?.priceDelta) > 0 &&
+                            priceDeltaGbp == null
+                          ) {
                             return 'Set a £ amount, or this piece cannot be requested in £.'
                           }
                           return true
@@ -331,9 +365,16 @@ export const product = defineType({
                     },
                   ],
                   preview: {
-                    select: { label: 'label', priceDelta: 'priceDelta', priceDeltaGbp: 'priceDeltaGbp' },
+                    select: {
+                      label: 'label',
+                      priceDelta: 'priceDelta',
+                      priceDeltaGbp: 'priceDeltaGbp',
+                    },
                     prepare({ label, priceDelta, priceDeltaGbp }) {
-                      const added = [priceDelta ? `+ €${priceDelta}` : null, priceDeltaGbp ? `+ £${priceDeltaGbp}` : null]
+                      const added = [
+                        priceDelta ? `+ €${priceDelta}` : null,
+                        priceDeltaGbp ? `+ £${priceDeltaGbp}` : null,
+                      ]
                         .filter(Boolean)
                         .join(' / ')
                       return {

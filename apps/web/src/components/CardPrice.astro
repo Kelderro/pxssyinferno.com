@@ -38,7 +38,9 @@ const custom = isCustom(product)
         <span class="text-brand-muted text-xs font-bold normal-case">Not available in £</span>
       )}
       {onSale && !soldOut && !range.varies && (
-        <span class="line-through text-brand-muted text-xs">{fmt(basePrice(product, currency))}</span>
+        <span class="line-through text-brand-muted text-xs">
+          {fmt(basePrice(product, currency))}
+        </span>
       )}
     </span>
   )

@@ -41,7 +41,7 @@ beforeEach(() => {
         return new Response(JSON.stringify({ url: 'https://checkout.stripe.com/test' }))
       }
       throw new Error('Unexpected fetch ' + url)
-    })
+    }),
   )
 })
 
@@ -54,7 +54,10 @@ function lineItemsFromForm(form: URLSearchParams) {
     const meta: Record<string, string> = {}
     const prefix = `line_items[${i}][price_data][product_data][metadata][`
     for (const [k, v] of form) if (k.startsWith(prefix)) meta[k.slice(prefix.length, -1)] = v
-    items.push({ quantity: Number(form.get(`line_items[${i}][quantity]`)), price: { product: { metadata: meta } } })
+    items.push({
+      quantity: Number(form.get(`line_items[${i}][quantity]`)),
+      price: { product: { metadata: meta } },
+    })
   }
   return items
 }
@@ -84,12 +87,17 @@ function reducedKeys(lineItems: unknown[]) {
 describe('checkout → stock webhook', () => {
   it('passes the exact variant checkout sold to the webhook', async () => {
     const lineItems = await buy([{ id: 'jacket', size: 'XL', color: 'Black', quantity: 2 }])
-    expect(lineItems[0].price.product.metadata).toMatchObject({ product_id: 'jacket', variant_key: 'k-xl' })
+    expect(lineItems[0].price.product.metadata).toMatchObject({
+      product_id: 'jacket',
+      variant_key: 'k-xl',
+    })
     expect(reducedKeys(lineItems)).toEqual({ jacket: ['k-xl'], 'drafts.jacket': ['k-xl'] })
   })
 
   it('carries the variant the shopper picked (by key) through to the stock that goes down', async () => {
-    const lineItems = await buy([{ id: 'jacket', variantKey: 'k-second', size: 'M', color: 'Black', quantity: 1 }])
+    const lineItems = await buy([
+      { id: 'jacket', variantKey: 'k-second', size: 'M', color: 'Black', quantity: 1 },
+    ])
     expect(lineItems[0].price.product.metadata.variant_key).toBe('k-second')
     expect(reducedKeys(lineItems)).toEqual({ jacket: ['k-second'], 'drafts.jacket': ['k-second'] })
   })

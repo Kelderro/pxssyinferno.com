@@ -99,28 +99,28 @@ npx wrangler pages dev dist
 
 Run from the repository root:
 
-| Command                                    | Description                         |
-| ------------------------------------------ | ----------------------------------- |
-| `pnpm dev`                                 | Run web and studio together         |
-| `pnpm run check`                           | Lint, build both apps and run all tests, headless |
-| `pnpm run format`                          | Format all files with Prettier      |
-| `pnpm run format:check`                    | Check the formatting, without changing files |
-| `pnpm --filter web build`                  | Build the storefront to `apps/web/dist` |
-| `pnpm --filter web preview`                | Preview the production build        |
-| `pnpm --filter web test:unit`              | Run Vitest unit tests               |
-| `pnpm --filter web test:e2e`               | Run Playwright end-to-end tests     |
-| `pnpm --filter studio build`               | Build the Sanity Studio             |
-| `pnpm --filter studio deploy`              | Deploy the Sanity Studio            |
+| Command                       | Description                                       |
+| ----------------------------- | ------------------------------------------------- |
+| `pnpm dev`                    | Run web and studio together                       |
+| `pnpm run check`              | Lint, build both apps and run all tests, headless |
+| `pnpm run format`             | Format all files with Prettier                    |
+| `pnpm run format:check`       | Check the formatting, without changing files      |
+| `pnpm --filter web build`     | Build the storefront to `apps/web/dist`           |
+| `pnpm --filter web preview`   | Preview the production build                      |
+| `pnpm --filter web test:unit` | Run Vitest unit tests                             |
+| `pnpm --filter web test:e2e`  | Run Playwright end-to-end tests                   |
+| `pnpm --filter studio build`  | Build the Sanity Studio                           |
+| `pnpm --filter studio deploy` | Deploy the Sanity Studio                          |
 
 The end-to-end tests run against the last build: run `pnpm --filter web build` first. They start the preview server on port 4322, or use the server that already runs there. Outside the dev container, install a browser once with `pnpm --filter web exec playwright install chromium`.
 
 ## API endpoints
 
-| Route                       | Purpose                                                       |
-| --------------------------- | ------------------------------------------------------------- |
-| `POST /api/checkout`        | Creates a Stripe Checkout Session for ready-to-ship cart items |
-| `POST /api/custom-request`  | Emails a made-to-order quote request (no payment)             |
-| `POST /api/contact`         | Emails a general enquiry                                      |
+| Route                      | Purpose                                                        |
+| -------------------------- | -------------------------------------------------------------- |
+| `POST /api/checkout`       | Creates a Stripe Checkout Session for ready-to-ship cart items |
+| `POST /api/custom-request` | Emails a made-to-order quote request (no payment)              |
+| `POST /api/contact`        | Emails a general enquiry                                       |
 
 Customer data is delivered by email rather than stored in Sanity, because the `production` dataset is public-read.
 

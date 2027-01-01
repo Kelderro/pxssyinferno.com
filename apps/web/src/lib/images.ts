@@ -50,7 +50,7 @@ export function imageDimensions(image: unknown): { width: number; height: number
  */
 export function responsiveImage(
   image: unknown,
-  { widths, sizes, square = false }: { widths: readonly number[]; sizes: string; square?: boolean }
+  { widths, sizes, square = false }: { widths: readonly number[]; sizes: string; square?: boolean },
 ): ResponsiveImage {
   const dims = imageDimensions(image)
   const maxSource = dims ? (square ? Math.min(dims.width, dims.height) : dims.width) : Infinity
@@ -59,7 +59,9 @@ export function responsiveImage(
   if (!usable.length) usable = [Number.isFinite(maxSource) ? maxSource : widths[0]]
 
   const urlAt = (w: number) => {
-    const b = urlFor(image as any).width(w).auto('format')
+    const b = urlFor(image as any)
+      .width(w)
+      .auto('format')
     return (square ? b.height(w).fit('crop') : b).url()
   }
 
@@ -104,7 +106,10 @@ export const cardImage = (image: unknown) =>
  */
 export function cardLoading(index: number) {
   if (index >= 3) return { loading: 'lazy' as const }
-  return { loading: 'eager' as const, fetchpriority: index === 0 ? ('high' as const) : ('auto' as const) }
+  return {
+    loading: 'eager' as const,
+    fetchpriority: index === 0 ? ('high' as const) : ('auto' as const),
+  }
 }
 
 /** Square main image on the product page. */
@@ -121,7 +126,12 @@ export const contentImage = (image: unknown) =>
  */
 export function thumbnailImage(image: unknown, size: number) {
   const urlAt = (d: number) =>
-    urlFor(image as any).width(size * d).height(size * d).fit('crop').auto('format').url()
+    urlFor(image as any)
+      .width(size * d)
+      .height(size * d)
+      .fit('crop')
+      .auto('format')
+      .url()
   return {
     src: urlAt(1),
     srcset: [1, 2, 3].map((d) => `${urlAt(d)} ${d}x`).join(', '),

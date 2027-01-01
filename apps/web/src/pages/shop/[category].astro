@@ -17,7 +17,7 @@ import {
 
 export async function getStaticPaths() {
   const cats: string[] = await sanityClient.fetch(
-    `array::unique(*[_type == "product" && defined(category)].category)`
+    `array::unique(*[_type == "product" && defined(category)].category)`,
   )
   return (cats || []).map((category) => ({ params: { category } }))
 }
@@ -26,11 +26,11 @@ const { category } = Astro.params
 
 const products: Product[] = await sanityClient.fetch(
   `*[_type == "product" && category == $category] | order(_createdAt desc) { ${PRODUCT_FIELDS} }`,
-  { category }
+  { category },
 )
 
 const allCats: string[] = await sanityClient.fetch(
-  `array::unique(*[_type == "product" && defined(category)].category)`
+  `array::unique(*[_type == "product" && defined(category)].category)`,
 )
 
 const label = categoryLabel(category)
@@ -38,23 +38,31 @@ const label = categoryLabel(category)
 
 <Layout title={`${label} | Pussy Inferno`}>
   <section class="max-w-7xl mx-auto px-6 py-12">
-
     <!-- Breadcrumb -->
     <nav class="text-xs font-bold uppercase tracking-widest text-brand-muted mb-8 flex items-center gap-2">
-      <a href="/shop" class="hover:text-brand-red transition">Shop</a>
+      <a href="/shop" class="hover:text-brand-red transition">
+        Shop
+      </a>
       <span>/</span>
       <span class="text-white">{label}</span>
     </nav>
 
     <!-- Header -->
     <div class="mb-10 pb-6 border-b border-brand-border">
-      <span class="text-brand-red text-xs font-black tracking-[0.3em] uppercase block mb-2">Category</span>
+      <span class="text-brand-red text-xs font-black tracking-[0.3em] uppercase block mb-2">
+        Category
+      </span>
       <h1 class="text-5xl md:text-7xl font-display tracking-wider uppercase text-white">{label}</h1>
     </div>
 
     <!-- Category switcher -->
     <div class="flex flex-wrap gap-2 mb-10 text-xs font-bold uppercase tracking-wider">
-      <a href="/shop" class="px-4 py-2 border border-brand-border bg-brand-card text-white hover:border-brand-red transition">All</a>
+      <a
+        href="/shop"
+        class="px-4 py-2 border border-brand-border bg-brand-card text-white hover:border-brand-red transition"
+      >
+        All
+      </a>
       {allCats.map((cat) => (
         <a
           href={`/shop/${cat}`}
@@ -90,11 +98,21 @@ const label = categoryLabel(category)
             >
               <div class="absolute top-3 left-3 z-20 flex flex-col gap-1.5 items-start">
                 {soldOut ? (
-                  <span class="bg-neutral-800 text-neutral-400 text-[10px] font-black uppercase px-2 py-1 tracking-widest border border-neutral-700">SOLD OUT</span>
+                  <span class="bg-neutral-800 text-neutral-400 text-[10px] font-black uppercase px-2 py-1 tracking-widest border border-neutral-700">
+                    SOLD OUT
+                  </span>
                 ) : custom ? (
-                  <span class="bg-white text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">MADE TO ORDER</span>
+                  <span class="bg-white text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">
+                    MADE TO ORDER
+                  </span>
                 ) : saleIn.length ? (
-                  saleIn.map((c) => <span data-cur={c}><span class="bg-brand-red text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">SALE</span></span>)
+                  saleIn.map((c) => (
+                    <span data-cur={c}>
+                      <span class="bg-brand-red text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">
+                        SALE
+                      </span>
+                    </span>
+                  ))
                 ) : null}
               </div>
 
@@ -109,7 +127,9 @@ const label = categoryLabel(category)
                     }`}
                   />
                 ) : (
-                  <div class="w-full h-full flex items-center justify-center text-brand-muted text-xs uppercase tracking-widest">No Image</div>
+                  <div class="w-full h-full flex items-center justify-center text-brand-muted text-xs uppercase tracking-widest">
+                    No Image
+                  </div>
                 )}
                 {item.hoverImage && (
                   <img
@@ -123,7 +143,9 @@ const label = categoryLabel(category)
 
               <div class="p-5 space-y-3 bg-brand-card">
                 <div class="flex justify-between items-start gap-2">
-                  <h2 class="text-lg font-bold uppercase tracking-wide group-hover:text-brand-red transition">{item.title}</h2>
+                  <h2 class="text-lg font-bold uppercase tracking-wide group-hover:text-brand-red transition">
+                    {item.title}
+                  </h2>
                   <div class="text-base font-extrabold flex items-center gap-2 whitespace-nowrap">
                     <CardPrice product={item} />
                   </div>
@@ -131,7 +153,9 @@ const label = categoryLabel(category)
                 {sizes.length > 0 && (
                   <div class="flex items-center justify-between pt-2 border-t border-brand-border/40 text-[11px]">
                     <span class="text-brand-muted uppercase font-mono">Available Sizes:</span>
-                    <span class="text-white font-mono uppercase font-bold">{sizes.join(' · ')}</span>
+                    <span class="text-white font-mono uppercase font-bold">
+                      {sizes.join(' · ')}
+                    </span>
                   </div>
                 )}
               </div>

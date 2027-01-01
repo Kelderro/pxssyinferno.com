@@ -25,12 +25,15 @@ const products: Product[] = await sanityClient.fetch(`
 const categories = ['All', ...new Set(products.map((p) => p.category).filter(Boolean))]
 
 // "From" price per currency; null when the piece has no price in that currency
-const cardPrice = (p: Product, c: (typeof CURRENCIES)[number]) => (hasPriceIn(p, c) ? priceFrom(p, c) : null)
+const cardPrice = (p: Product, c: (typeof CURRENCIES)[number]) =>
+  hasPriceIn(p, c) ? priceFrom(p, c) : null
 
 // Price-filter bounds from the actual catalogue, per currency.
 // null = no piece has a price in that currency (the slider is then hidden).
 const maxFor = (c: (typeof CURRENCIES)[number]) => {
-  const prices = products.map((p) => cardPrice(p, c)).filter((n): n is number => n !== null && Number.isFinite(n))
+  const prices = products
+    .map((p) => cardPrice(p, c))
+    .filter((n): n is number => n !== null && Number.isFinite(n))
   return prices.length ? Math.max(Math.ceil(Math.max(...prices)), 1) : null
 }
 const priceMin = 0
@@ -41,12 +44,15 @@ const priceStep = 1
 
 <Layout title="Shop All Hand-Painted Apparel | Pussy Inferno">
   <section class="max-w-7xl mx-auto px-6 py-12">
-
     <!-- Page Header -->
     <div class="mb-10 pb-6 border-b border-brand-border flex flex-col md:flex-row md:items-end justify-between gap-6">
       <div>
-        <span class="text-brand-red text-xs font-black tracking-[0.3em] uppercase block mb-2">Full Catalog</span>
-        <h1 class="text-5xl md:text-7xl font-display tracking-wider uppercase text-white">THE VAULT</h1>
+        <span class="text-brand-red text-xs font-black tracking-[0.3em] uppercase block mb-2">
+          Full Catalog
+        </span>
+        <h1 class="text-5xl md:text-7xl font-display tracking-wider uppercase text-white">
+          THE VAULT
+        </h1>
       </div>
       <p class="text-brand-muted text-sm max-w-sm">
         Every piece is custom hand-painted and sealed for durability. Limited quantities per style.
@@ -74,7 +80,10 @@ const priceStep = 1
         </div>
         <label class="flex items-center gap-2 text-brand-muted">
           <span>Sort</span>
-          <select id="sort-select" class="bg-brand-card border border-brand-border text-white px-3 py-2 focus:outline-none focus:border-brand-red uppercase tracking-wider">
+          <select
+            id="sort-select"
+            class="bg-brand-card border border-brand-border text-white px-3 py-2 focus:outline-none focus:border-brand-red uppercase tracking-wider"
+          >
             <option value="newest">Newest</option>
             <option value="price-asc">Price: Low → High</option>
             <option value="price-desc">Price: High → Low</option>
@@ -85,17 +94,43 @@ const priceStep = 1
       <!-- Price range -->
       <div id="price-filter" class="flex flex-col sm:flex-row sm:items-center gap-4">
         <span class="text-xs font-bold uppercase tracking-wider text-white">Price</span>
-        <div class="price-range relative flex-1 max-w-md h-8" data-max-eur={priceMaxByCurrency.eur ?? ''} data-max-gbp={priceMaxByCurrency.gbp ?? ''}>
+        <div
+          class="price-range relative flex-1 max-w-md h-8"
+          data-max-eur={priceMaxByCurrency.eur ?? ''}
+          data-max-gbp={priceMaxByCurrency.gbp ?? ''}
+        >
           <div class="range-track"></div>
           <div class="range-fill" id="range-fill"></div>
-          <input type="range" id="price-min" min={priceMin} max={priceMax} step={priceStep} value={priceMin} aria-label="Minimum price" />
-          <input type="range" id="price-max" min={priceMin} max={priceMax} step={priceStep} value={priceMax} aria-label="Maximum price" />
+          <input
+            type="range"
+            id="price-min"
+            min={priceMin}
+            max={priceMax}
+            step={priceStep}
+            value={priceMin}
+            aria-label="Minimum price"
+          />
+          <input
+            type="range"
+            id="price-max"
+            min={priceMin}
+            max={priceMax}
+            step={priceStep}
+            value={priceMax}
+            aria-label="Maximum price"
+          />
         </div>
-        <span id="price-readout" class="text-xs font-mono text-white whitespace-nowrap">{formatPrice(priceMin)} – {formatPrice(priceMax)}</span>
+        <span id="price-readout" class="text-xs font-mono text-white whitespace-nowrap">
+          {formatPrice(priceMin)} – {formatPrice(priceMax)}
+        </span>
       </div>
 
       <div class="text-xs text-brand-muted uppercase tracking-wider">
-        Showing <span id="item-count" class="text-white font-mono">{products.length}</span> Pieces
+        Showing{' '}
+        <span id="item-count" class="text-white font-mono">
+          {products.length}
+        </span>{' '}
+        Pieces
       </div>
     </div>
 
@@ -119,11 +154,21 @@ const priceStep = 1
           >
             <div class="absolute top-3 left-3 z-20 flex flex-col gap-1.5 items-start">
               {soldOut ? (
-                <span class="bg-neutral-800 text-neutral-400 text-[10px] font-black uppercase px-2 py-1 tracking-widest border border-neutral-700">SOLD OUT</span>
+                <span class="bg-neutral-800 text-neutral-400 text-[10px] font-black uppercase px-2 py-1 tracking-widest border border-neutral-700">
+                  SOLD OUT
+                </span>
               ) : custom ? (
-                <span class="bg-white text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">MADE TO ORDER</span>
+                <span class="bg-white text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">
+                  MADE TO ORDER
+                </span>
               ) : saleIn.length ? (
-                saleIn.map((c) => <span data-cur={c}><span class="bg-brand-red text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">SALE</span></span>)
+                saleIn.map((c) => (
+                  <span data-cur={c}>
+                    <span class="bg-brand-red text-black text-[10px] font-black uppercase px-2 py-1 tracking-widest">
+                      SALE
+                    </span>
+                  </span>
+                ))
               ) : null}
             </div>
 
@@ -138,7 +183,9 @@ const priceStep = 1
                   }`}
                 />
               ) : (
-                <div class="w-full h-full flex items-center justify-center text-brand-muted text-xs uppercase tracking-widest">No Image</div>
+                <div class="w-full h-full flex items-center justify-center text-brand-muted text-xs uppercase tracking-widest">
+                  No Image
+                </div>
               )}
               {item.hoverImage && (
                 <img
@@ -152,7 +199,9 @@ const priceStep = 1
 
             <div class="p-5 space-y-3 bg-brand-card">
               <div class="flex justify-between items-start gap-2">
-                <h2 class="text-lg font-bold uppercase tracking-wide group-hover:text-brand-red transition">{item.title}</h2>
+                <h2 class="text-lg font-bold uppercase tracking-wide group-hover:text-brand-red transition">
+                  {item.title}
+                </h2>
                 <div class="text-base font-extrabold flex items-center gap-2 whitespace-nowrap">
                   <CardPrice product={item} />
                 </div>
@@ -170,7 +219,10 @@ const priceStep = 1
     </div>
 
     <!-- Empty state -->
-    <p id="no-results" class="hidden text-center py-20 text-brand-muted text-xs uppercase tracking-widest">
+    <p
+      id="no-results"
+      class="hidden text-center py-20 text-brand-muted text-xs uppercase tracking-widest"
+    >
       No pieces match these filters.
     </p>
   </section>
@@ -209,8 +261,12 @@ const priceStep = 1
     border: 2px solid #000;
     cursor: pointer;
   }
-  #price-min { z-index: 3; }
-  #price-max { z-index: 4; }
+  #price-min {
+    z-index: 3;
+  }
+  #price-max {
+    z-index: 4;
+  }
   .range-track {
     position: absolute;
     top: 50%;
@@ -241,7 +297,12 @@ const priceStep = 1
   const noResults = document.getElementById('no-results')
 
   const activeClasses = ['border-brand-red', 'bg-brand-red', 'text-black']
-  const idleClasses = ['border-brand-border', 'bg-brand-card', 'text-white', 'hover:border-brand-red']
+  const idleClasses = [
+    'border-brand-border',
+    'bg-brand-card',
+    'text-white',
+    'hover:border-brand-red',
+  ]
 
   const piCurrency = (window as any).piCurrency
   const rangeBox = document.querySelector<HTMLElement>('.price-range')
@@ -277,7 +338,9 @@ const priceStep = 1
     if (!minInput || !maxInput || !fill || !readout) return
     let lo = Number(minInput.value)
     let hi = Number(maxInput.value)
-    if (lo > hi) { [lo, hi] = [hi, lo] } // guard; visual only
+    if (lo > hi) {
+      ;[lo, hi] = [hi, lo]
+    } // guard; visual only
     const leftPct = PMAX ? (lo / PMAX) * 100 : 0
     const rightPct = PMAX ? (hi / PMAX) * 100 : 100
     fill.style.left = leftPct + '%'
@@ -298,7 +361,11 @@ const priceStep = 1
 
     let lo = minInput ? Number(minInput.value) : 0
     let hi = maxInput ? Number(maxInput.value) : PMAX
-    if (lo > hi) { const t = lo; lo = hi; hi = t }
+    if (lo > hi) {
+      const t = lo
+      lo = hi
+      hi = t
+    }
     // Handle at an extreme = no bound on that side, so the cheapest/most
     // expensive pieces are always included regardless of step rounding.
     const low = minInput && lo <= Number(minInput.min) ? -Infinity : lo
@@ -340,17 +407,21 @@ const priceStep = 1
     if (minInput && maxInput && Number(minInput.value) > Number(maxInput.value)) {
       minInput.value = maxInput.value
     }
-    updateRangeUI(); apply()
+    updateRangeUI()
+    apply()
   })
   maxInput?.addEventListener('input', () => {
     if (minInput && maxInput && Number(maxInput.value) < Number(minInput.value)) {
       maxInput.value = minInput.value
     }
-    updateRangeUI(); apply()
+    updateRangeUI()
+    apply()
   })
 
   window.addEventListener('currency-change', () => {
-    applyCurrencyBounds(); updateRangeUI(); apply()
+    applyCurrencyBounds()
+    updateRangeUI()
+    apply()
   })
 
   applyCurrencyBounds()

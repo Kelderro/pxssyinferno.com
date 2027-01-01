@@ -13,7 +13,11 @@ const options = [
 ]
 ---
 
-<div role="group" aria-label="Currency" class:list={['currency-toggle flex border border-brand-border h-11 shrink-0', className]}>
+<div
+  role="group"
+  aria-label="Currency"
+  class:list={['currency-toggle flex border border-brand-border h-11 shrink-0', className]}
+>
   {options.map((o) => (
     <button
       type="button"

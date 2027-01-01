@@ -70,7 +70,10 @@ function resolveVariant(p, w) {
   const variants = Array.isArray(p?.variants) ? p.variants : []
   if (!variants.length) return null
   if (w.variantKey) return variants.find((v) => v?._key === w.variantKey) || null
-  return variants.find((v) => String(v?.size || '') === w.size && String(v?.color || '') === w.color) || null
+  return (
+    variants.find((v) => String(v?.size || '') === w.size && String(v?.color || '') === w.color) ||
+    null
+  )
 }
 
 function totalStock(p) {
@@ -161,7 +164,8 @@ export async function onRequestPost({ request, env }) {
     if (key) requested.set(key, (requested.get(key) || 0) + w.quantity)
   }
   const requestedFor = (w) => requested.get(variantId(w)) || 0
-  const requestedForProduct = (id) => wanted.filter((x) => x.id === id).reduce((s, x) => s + x.quantity, 0)
+  const requestedForProduct = (id) =>
+    wanted.filter((x) => x.id === id).reduce((s, x) => s + x.quantity, 0)
 
   const lineItems = []
   for (const w of wanted) {
@@ -186,8 +190,10 @@ export async function onRequestPost({ request, env }) {
       const vStock = matchedVariant ? Number(matchedVariant.stock) || 0 : 0
       if (!matchedVariant || vStock < requestedFor(w)) {
         return json(
-          { error: `"${p.title}"${comboLabel ? ' (' + comboLabel + ')' : ''} is not available in that quantity.` },
-          409
+          {
+            error: `"${p.title}"${comboLabel ? ' (' + comboLabel + ')' : ''} is not available in that quantity.`,
+          },
+          409,
         )
       }
     } else {
@@ -198,13 +204,18 @@ export async function onRequestPost({ request, env }) {
       }
     }
     // Per-variant price override wins; otherwise the product's sale-aware price.
-    const unitPrice = matchedVariant ? variantPrice(p, matchedVariant, currency) : effectivePrice(p, currency)
+    const unitPrice = matchedVariant
+      ? variantPrice(p, matchedVariant, currency)
+      : effectivePrice(p, currency)
     const unitAmount = Math.round(unitPrice * 100)
     if (unitAmount <= 0) {
       if (currency === 'gbp') {
         return json(
-          { error: `"${p.title}" is not available in £. Remove it or switch to €.`, code: 'currency_unavailable' },
-          409
+          {
+            error: `"${p.title}" is not available in £. Remove it or switch to €.`,
+            code: 'currency_unavailable',
+          },
+          409,
         )
       }
       return json({ error: `"${p.title}" has an invalid price.` }, 409)
@@ -248,7 +259,8 @@ export async function onRequestPost({ request, env }) {
     form.set(`line_items[${i}][price_data][product_data][name]`, li.name)
     if (li.image) form.set(`line_items[${i}][price_data][product_data][images][0]`, li.image)
     form.set(`line_items[${i}][price_data][product_data][metadata][product_id]`, li.productId)
-    if (li.variantKey) form.set(`line_items[${i}][price_data][product_data][metadata][variant_key]`, li.variantKey)
+    if (li.variantKey)
+      form.set(`line_items[${i}][price_data][product_data][metadata][variant_key]`, li.variantKey)
     if (li.size) form.set(`line_items[${i}][price_data][product_data][metadata][size]`, li.size)
     if (li.color) form.set(`line_items[${i}][price_data][product_data][metadata][color]`, li.color)
   })

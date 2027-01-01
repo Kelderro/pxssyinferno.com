@@ -16,8 +16,9 @@ const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } })
 
 const escapeHtml = (s) =>
-  String(s || '').replace(/[&<>"']/g, (c) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+  String(s || '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   )
 
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || ''))
@@ -60,7 +61,9 @@ export async function onRequestPost({ request, env }) {
   if (data?.company) return json({ ok: true })
 
   // Bot check (Cloudflare Turnstile), before any email goes out.
-  if (!(await verifyTurnstile(env, data?.turnstileToken, request.headers.get('CF-Connecting-IP')))) {
+  if (
+    !(await verifyTurnstile(env, data?.turnstileToken, request.headers.get('CF-Connecting-IP')))
+  ) {
     return json({ error: TURNSTILE_FAILED_MESSAGE }, 400)
   }
 

@@ -54,7 +54,7 @@ const readyToShipProduct: Product = {
   variants: [
     { size: 'S', color: 'Black', stock: 2 },
     { size: 'M', color: 'Black', stock: 0 },
-    { size: 'L', color: 'Red',   stock: 1 },
+    { size: 'L', color: 'Red', stock: 1 },
   ],
 }
 
@@ -411,7 +411,13 @@ describe('hasPriceIn', () => {
   })
 
   it('is true when every variant has its own GBP price', () => {
-    const p: Product = { ...baseProduct, variants: [{ size: 'S', priceGbp: 150 }, { size: 'M', priceGbp: 160 }] }
+    const p: Product = {
+      ...baseProduct,
+      variants: [
+        { size: 'S', priceGbp: 150 },
+        { size: 'M', priceGbp: 160 },
+      ],
+    }
     expect(hasPriceIn(p, 'gbp')).toBe(true)
   })
 
@@ -437,11 +443,15 @@ describe('hasPriceIn', () => {
     })
 
     it('accepts an explicit £0 amount', () => {
-      expect(hasPriceIn(withOptions([{ label: 'Real', priceDelta: 80, priceDeltaGbp: 0 }]), 'gbp')).toBe(true)
+      expect(
+        hasPriceIn(withOptions([{ label: 'Real', priceDelta: 80, priceDeltaGbp: 0 }]), 'gbp'),
+      ).toBe(true)
     })
 
     it('ignores options that cost nothing extra in EUR', () => {
-      expect(hasPriceIn(withOptions([{ label: 'Black', priceDelta: 0 }, { label: 'Red' }]), 'gbp')).toBe(true)
+      expect(
+        hasPriceIn(withOptions([{ label: 'Black', priceDelta: 0 }, { label: 'Red' }]), 'gbp'),
+      ).toBe(true)
     })
 
     it('is available in GBP once every paid option has a GBP amount', () => {

@@ -8,13 +8,15 @@ vi.mock('../lib/sanity', async () => {
   return { urlFor: (source: unknown) => builder.image(source as any) }
 })
 
-const { imageDimensions, responsiveImage, cardImage, contentImage, thumbnailImage, cardLoading } = await import('../lib/images')
+const { imageDimensions, responsiveImage, cardImage, contentImage, thumbnailImage, cardLoading } =
+  await import('../lib/images')
 
 const portrait = { asset: { _ref: 'image-abc123-1010x1346-jpg' } }
 const small = { asset: { _ref: 'image-def456-400x300-png' } }
 
 const params = (url: string) => new URL(url).searchParams
-const widthsOf = (srcset: string) => srcset.split(', ').map((c) => Number(c.split(' ')[1].replace('w', '')))
+const widthsOf = (srcset: string) =>
+  srcset.split(', ').map((c) => Number(c.split(' ')[1].replace('w', '')))
 
 describe('imageDimensions', () => {
   it('reads the original size from the asset reference', () => {
@@ -22,7 +24,10 @@ describe('imageDimensions', () => {
   })
 
   it('also reads a dereferenced asset _id', () => {
-    expect(imageDimensions({ asset: { _id: 'image-abc123-1010x1346-jpg' } })).toEqual({ width: 1010, height: 1346 })
+    expect(imageDimensions({ asset: { _id: 'image-abc123-1010x1346-jpg' } })).toEqual({
+      width: 1010,
+      height: 1346,
+    })
   })
 
   it('applies the crop set in the Studio', () => {
@@ -72,7 +77,9 @@ describe('responsiveImage', () => {
   })
 
   it('still works when the size cannot be read (asset known only by URL)', () => {
-    const byUrl = { asset: { url: 'https://cdn.sanity.io/images/test/production/abc123-1010x1346.jpg' } }
+    const byUrl = {
+      asset: { url: 'https://cdn.sanity.io/images/test/production/abc123-1010x1346.jpg' },
+    }
     expect(imageDimensions(byUrl)).toBeNull()
     const img = responsiveImage(byUrl, { widths: [480, 800], sizes: '100vw' })
     expect(widthsOf(img.srcset)).toEqual([480, 800])

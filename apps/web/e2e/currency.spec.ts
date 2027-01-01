@@ -14,13 +14,22 @@ test.describe('Currency selector', () => {
     await toggle.getByRole('button', { name: 'Prices in Pound sterling' }).click()
 
     await expect(html(page)).toHaveAttribute('data-currency', 'gbp')
-    await expect(toggle.getByRole('button', { name: 'Prices in Pound sterling' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(toggle.getByRole('button', { name: 'Prices in Euro' })).toHaveAttribute('aria-pressed', 'false')
+    await expect(toggle.getByRole('button', { name: 'Prices in Pound sterling' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(toggle.getByRole('button', { name: 'Prices in Euro' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
   })
 
   test('the choice persists across pages and visits', async ({ page }) => {
     await page.goto('/')
-    await page.locator('header > div').getByRole('button', { name: 'Prices in Pound sterling' }).click()
+    await page
+      .locator('header > div')
+      .getByRole('button', { name: 'Prices in Pound sterling' })
+      .click()
 
     await page.goto('/shop')
     await expect(html(page)).toHaveAttribute('data-currency', 'gbp')
@@ -37,7 +46,10 @@ test.describe('Currency selector', () => {
     await expect(card.locator('[data-cur="eur"]').first()).toBeVisible()
     await expect(card.locator('[data-cur="gbp"]').first()).toBeHidden()
 
-    await page.locator('header > div').getByRole('button', { name: 'Prices in Pound sterling' }).click()
+    await page
+      .locator('header > div')
+      .getByRole('button', { name: 'Prices in Pound sterling' })
+      .click()
     await expect(card.locator('[data-cur="eur"]').first()).toBeHidden()
     await expect(card.locator('[data-cur="gbp"]').first()).toBeVisible()
   })

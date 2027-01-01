@@ -1,9 +1,13 @@
-(function () {
+;(function () {
   var KEY = 'pi_currency'
   var root = document.documentElement
-  var valid = function (c) { return c === 'eur' || c === 'gbp' }
+  var valid = function (c) {
+    return c === 'eur' || c === 'gbp'
+  }
   var saved = null
-  try { saved = localStorage.getItem(KEY) } catch (e) {}
+  try {
+    saved = localStorage.getItem(KEY)
+  } catch (e) {}
   var initial = saved
   if (!valid(initial)) {
     // No choice yet: default to GBP for en-GB browsers, EUR otherwise.
@@ -13,11 +17,15 @@
   root.setAttribute('data-currency', initial)
   var formatters = {}
   window.piCurrency = {
-    get: function () { return root.getAttribute('data-currency') === 'gbp' ? 'gbp' : 'eur' },
+    get: function () {
+      return root.getAttribute('data-currency') === 'gbp' ? 'gbp' : 'eur'
+    },
     set: function (c) {
       if (!valid(c)) return
       root.setAttribute('data-currency', c)
-      try { localStorage.setItem(KEY, c) } catch (e) {}
+      try {
+        localStorage.setItem(KEY, c)
+      } catch (e) {}
       window.dispatchEvent(new CustomEvent('currency-change', { detail: c }))
     },
     // Mirrors formatPrice() in src/lib/catalog.ts
@@ -28,8 +36,10 @@
       var key = c + digits
       if (!formatters[key]) {
         formatters[key] = new Intl.NumberFormat('en-GB', {
-          style: 'currency', currency: c.toUpperCase(),
-          minimumFractionDigits: digits, maximumFractionDigits: digits,
+          style: 'currency',
+          currency: c.toUpperCase(),
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
         })
       }
       return formatters[key].format(num)

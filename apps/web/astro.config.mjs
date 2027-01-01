@@ -1,10 +1,10 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config'
 
-import sitemap from '@astrojs/sitemap';
-import tailwindcss from '@tailwindcss/vite';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import sitemap from '@astrojs/sitemap'
+import tailwindcss from '@tailwindcss/vite'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 // https://astro.build/config
 // Public origin of the site, used for canonical URLs, og:url, absolute
@@ -13,13 +13,16 @@ import { readFileSync } from 'node:fs';
 // domain (DEPLOY-CLOUDFLARE.md §5) is one setting plus a rebuild. Until then it
 // is the production pages.dev address; branch previews also point here (and
 // Cloudflare already sends them `x-robots-tag: noindex`).
-const site = (process.env.SITE_URL || 'https://pxssyinferno-com.pages.dev').replace(/\/$/, '');
+const site = (process.env.SITE_URL || 'https://pxssyinferno-com.pages.dev').replace(/\/$/, '')
 
 // The currency script is inlined in <head> by Layout.astro (is:inline, so it
 // runs before first paint). Astro doesn't hash is:inline scripts, so allow it
 // by its hash here; the bytes are the same file, so this can't drift.
 const currencyInitHash =
-  'sha256-' + createHash('sha256').update(readFileSync(new URL('./src/scripts/currency-init.js', import.meta.url))).digest('base64');
+  'sha256-' +
+  createHash('sha256')
+    .update(readFileSync(new URL('./src/scripts/currency-init.js', import.meta.url)))
+    .digest('base64')
 
 export default defineConfig({
   site,
@@ -66,7 +69,7 @@ export default defineConfig({
         // Same-origin fetches only (/api/checkout, /api/contact, ...).
         "connect-src 'self'",
         // Cloudflare Turnstile renders its challenge in an iframe.
-        "frame-src https://challenges.cloudflare.com",
+        'frame-src https://challenges.cloudflare.com',
         "form-action 'self'",
         "base-uri 'self'",
         "object-src 'none'",
@@ -86,12 +89,12 @@ export default defineConfig({
     sitemap({
       // Order confirmation / cancel pages are not content (also disallowed in robots.txt).
       filter: (page) => {
-        const path = new URL(page).pathname;
-        return !path.startsWith('/checkout/') && !path.startsWith('/404');
+        const path = new URL(page).pathname
+        return !path.startsWith('/checkout/') && !path.startsWith('/404')
       },
     }),
   ],
   vite: {
-    plugins: [tailwindcss()]
-  }
-});
+    plugins: [tailwindcss()],
+  },
+})

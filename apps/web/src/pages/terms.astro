@@ -28,17 +28,15 @@ const termsData = await sanityClient.fetch(`
     </div>
 
     <div class="bg-brand-card border border-brand-border p-8 md:p-12">
-      {
-        termsData?.content ? (
-          <div class="portable-text">
-            <PortableText value={termsData.content} />
-          </div>
-        ) : (
-          <div class="text-center py-12 text-brand-muted text-xs uppercase tracking-widest">
-            Terms & Conditions content has not been published in Sanity yet.
-          </div>
-        )
-      }
+      {termsData?.content ? (
+        <div class="portable-text">
+          <PortableText value={termsData.content} />
+        </div>
+      ) : (
+        <div class="text-center py-12 text-brand-muted text-xs uppercase tracking-widest">
+          Terms & Conditions content has not been published in Sanity yet.
+        </div>
+      )}
     </div>
   </section>
 </Layout>

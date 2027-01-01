@@ -27,7 +27,11 @@ const FORCE = process.argv.includes('--force')
 // Edit the € amounts / choices here to taste before running.
 const TEMPLATE = [
   {
-    _type: 'optionGroup', _key: 'fabric', label: 'Fabric / Material', required: true, showSwatches: false,
+    _type: 'optionGroup',
+    _key: 'fabric',
+    label: 'Fabric / Material',
+    required: true,
+    showSwatches: false,
     choices: [
       { _type: 'choice', _key: 'faux', label: 'Faux Leather', priceDelta: 20 },
       { _type: 'choice', _key: 'real', label: 'Real Leather', priceDelta: 80 },
@@ -36,7 +40,11 @@ const TEMPLATE = [
     ],
   },
   {
-    _type: 'optionGroup', _key: 'colour', label: 'Jacket Colour', required: true, showSwatches: true,
+    _type: 'optionGroup',
+    _key: 'colour',
+    label: 'Jacket Colour',
+    required: true,
+    showSwatches: true,
     choices: [
       { _type: 'choice', _key: 'red', label: 'Red', priceDelta: 20, swatchColor: '#b00000' },
       { _type: 'choice', _key: 'black', label: 'Black', priceDelta: 0, swatchColor: '#000000' },
@@ -44,7 +52,11 @@ const TEMPLATE = [
     ],
   },
   {
-    _type: 'optionGroup', _key: 'fit', label: 'Fit', required: true, showSwatches: false,
+    _type: 'optionGroup',
+    _key: 'fit',
+    label: 'Fit',
+    required: true,
+    showSwatches: false,
     choices: [
       { _type: 'choice', _key: 'cropped', label: 'Cropped', priceDelta: 0 },
       { _type: 'choice', _key: 'fitted', label: 'Fitted', priceDelta: 0 },
@@ -54,7 +66,11 @@ const TEMPLATE = [
     ],
   },
   {
-    _type: 'optionGroup', _key: 'size', label: 'Size', required: true, showSwatches: false,
+    _type: 'optionGroup',
+    _key: 'size',
+    label: 'Size',
+    required: true,
+    showSwatches: false,
     choices: [
       { _type: 'choice', _key: 'xs', label: 'XS', priceDelta: 0 },
       { _type: 'choice', _key: 's', label: 'S', priceDelta: 0 },
@@ -65,7 +81,11 @@ const TEMPLATE = [
     ],
   },
   {
-    _type: 'optionGroup', _key: 'studs', label: 'Studs', required: true, showSwatches: false,
+    _type: 'optionGroup',
+    _key: 'studs',
+    label: 'Studs',
+    required: true,
+    showSwatches: false,
     choices: [
       { _type: 'choice', _key: 'studs-yes', label: 'Yes', priceDelta: 5 },
       { _type: 'choice', _key: 'studs-no', label: 'No', priceDelta: 0 },
@@ -93,7 +113,7 @@ async function mutate(mutations) {
 
 const run = async () => {
   const products = await query(
-    `*[_type == "product" && isReadyToShip == false]{ _id, title, "count": count(customOptions) }`
+    `*[_type == "product" && isReadyToShip == false]{ _id, title, "count": count(customOptions) }`,
   )
   if (!products.length) {
     console.log('No made-to-order products found (isReadyToShip == false).')
@@ -104,7 +124,11 @@ const run = async () => {
   const skipped = products.filter((p) => !FORCE && p.count)
 
   console.log(`Made-to-order products: ${products.length}`)
-  skipped.forEach((p) => console.log(`  SKIP  ${p.title} (already has ${p.count} option group(s); use --force to overwrite)`))
+  skipped.forEach((p) =>
+    console.log(
+      `  SKIP  ${p.title} (already has ${p.count} option group(s); use --force to overwrite)`,
+    ),
+  )
   targets.forEach((p) => console.log(`  SEED  ${p.title}`))
 
   if (!targets.length) {
