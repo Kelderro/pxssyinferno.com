@@ -54,6 +54,9 @@ jobs:
       - name: Lint studio
         run: pnpm --filter studio lint
 
+      - name: Check formatting
+        run: pnpm run format:check
+
   # ── Layer 2: Unit tests ───────────────────────────────────────────────────
   unit:
     name: Unit tests

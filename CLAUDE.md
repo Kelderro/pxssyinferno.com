@@ -6,7 +6,8 @@ Storefront: a static Astro site with Cloudflare Pages Functions (`apps/web`) and
 
 Run these from the repository root.
 
-- `pnpm run check`: lint, both builds, unit tests and the Playwright tests, headless. Run it before you call a change finished.
+- `pnpm run check`: formatting, lint, both builds, unit tests and the Playwright tests, headless. Run it before you call a change finished.
+- `pnpm run format`: format all files with Prettier.
 - `pnpm --filter web test:unit`: unit tests, while working.
 - `pnpm --filter web test:e2e --reporter=line`: Playwright tests. They test the last build, so run `pnpm --filter web build` first.
 
