@@ -30,15 +30,23 @@ minimumReleaseAgeExclude:
 # versions. Remove an entry once the parent ships the fix itself.
 overrides:
   # @oclif/core 4 and eslint-plugin-jsx-a11y-x still ask for minimatch@^10;
-  # the ReDoS fix only exists on 11.x — see #39. Floor raised to 11.0.10 for the
-  # shared matcher cache fix — see #87
-  'minimatch@>=7.0.0 <11.0.10': ^11.0.10
+  # the ReDoS fix only exists on 11.x — see #39. Floor raised to 11.0.25 for the
+  # matcher cache and mergeRows DoS fixes (GHSA-p9q2-3w37-w9wr and others)
+  'minimatch@>=7.0.0 <11.0.25': ^11.0.25
   # @vercel/frameworks (via @sanity/cli) pins smol-toml@1.5.2 — see #38
   '@vercel/frameworks>smol-toml': ^1.9.1
-  # @vercel/frameworks (via @sanity/cli) pins js-yaml@3.13.1 — see #37
-  '@vercel/frameworks>js-yaml': ^3.15.2
+  # @vercel/frameworks (via @sanity/cli) pins js-yaml@3.13.1 — see #37.
+  # Floor raised to 3.15.3 for GHSA-2xrw-5p2q-h55j
+  '@vercel/frameworks>js-yaml': ^3.15.3
   # skills (via @sanity/cli) still asks for tar@^7.5.22; the symlink-escape and
   # DoS fixes only exist on 8.x — see #85
   'skills>tar': ^8.1.2
   # @module-federation/dts-plugin (via @sanity/workbench-cli) pins ws@8.21.3 — see #86
   '@module-federation/dts-plugin>ws': ^8.23.0
+  # svgo 4.1 (via astro) asks for css-select@^6 and css-what@^7, which bring in
+  # css-what 7 and domutils 3; the DoS and selector-escaping fixes only exist in
+  # css-what 8.1 and domutils 4.1 (GHSA-4x64-245j-54h4, GHSA-42h4-gpjh-8xhf and others)
+  'svgo>css-select': ^7.0.0
+  'svgo>css-what': ^8.1.0
+  'css-select>css-what': ^8.1.0
+  'css-select>domutils': ^4.1.0
