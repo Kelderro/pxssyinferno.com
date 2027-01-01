@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # cloudflare pages local secrets
 .dev.vars
+
+# playwright output
+test-results/
+playwright-report/
