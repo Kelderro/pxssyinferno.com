@@ -126,6 +126,9 @@ jobs:
   security-headers:
     name: Security headers
     runs-on: ubuntu-latest
+    outputs:
+      # The deployment that the smoke tests check.
+      url: ${{ steps.pages.outputs.url }}
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
@@ -170,3 +173,36 @@ jobs:
 
       - name: Check security headers
         run: node apps/web/scripts/check-security-headers.mjs "${{ steps.pages.outputs.url }}" --exact
+
+  # ── Layer 5: Smoke tests on the real deployment ───────────────────────────
+  # The E2E tests use a local preview server, which doesn't run the /api/*
+  # functions. These check the commit's own Cloudflare Pages deployment: every
+  # page, the cart and the functions. On main that is the production deployment.
+  # Also runs when the headers are wrong, but not without a deployment.
+  smoke:
+    name: Smoke tests
+    runs-on: ubuntu-latest
+    needs: security-headers
+    if: ${{ !cancelled() && needs.security-headers.outputs.url != '' }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.22.1'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: Run smoke tests
+        run: pnpm --filter web test:smoke
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ needs.security-headers.outputs.url }}

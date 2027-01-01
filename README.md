@@ -99,20 +99,23 @@ npx wrangler pages dev dist
 
 Run from the repository root:
 
-| Command                       | Description                                      |
-| ----------------------------- | ------------------------------------------------ |
-| `pnpm dev`                    | Run web and studio together                      |
-| `pnpm run check`              | Check formatting, lint, build and test, headless |
-| `pnpm run format`             | Format all files with Prettier                   |
-| `pnpm run format:check`       | Check the formatting, without changing files     |
-| `pnpm --filter web build`     | Build the storefront to `apps/web/dist`          |
-| `pnpm --filter web preview`   | Preview the production build                     |
-| `pnpm --filter web test:unit` | Run Vitest unit tests                            |
-| `pnpm --filter web test:e2e`  | Run Playwright end-to-end tests                  |
-| `pnpm --filter studio build`  | Build the Sanity Studio                          |
-| `pnpm --filter studio deploy` | Deploy the Sanity Studio                         |
+| Command                        | Description                                      |
+| ------------------------------ | ------------------------------------------------ |
+| `pnpm dev`                     | Run web and studio together                      |
+| `pnpm run check`               | Check formatting, lint, build and test, headless |
+| `pnpm run format`              | Format all files with Prettier                   |
+| `pnpm run format:check`        | Check the formatting, without changing files     |
+| `pnpm --filter web build`      | Build the storefront to `apps/web/dist`          |
+| `pnpm --filter web preview`    | Preview the production build                     |
+| `pnpm --filter web test:unit`  | Run Vitest unit tests                            |
+| `pnpm --filter web test:e2e`   | Run Playwright end-to-end tests                  |
+| `pnpm --filter web test:smoke` | Run the smoke tests against a deployment         |
+| `pnpm --filter studio build`   | Build the Sanity Studio                          |
+| `pnpm --filter studio deploy`  | Deploy the Sanity Studio                         |
 
 The end-to-end tests run against the last build: run `pnpm --filter web build` first. They start the preview server on port 4322, or use the server that already runs there. Outside the dev container, install a browser once with `pnpm --filter web exec playwright install chromium`.
+
+The smoke tests check a real deployment, including the API functions, without placing orders or sending email. CI runs them on the Cloudflare Pages deployment of every commit. Locally they use `npx wrangler pages dev dist` (see [above](#testing-the-api-functions-locally)), or any other URL in `PLAYWRIGHT_BASE_URL`.
 
 ## API endpoints
 
@@ -139,5 +142,6 @@ The storefront deploys to Cloudflare Pages with `apps/web` as the root directory
 2. **Lint**: ESLint for the studio, and Prettier formatting for everything not in [.prettierignore](.prettierignore). Fix formatting with `pnpm run format`.
 3. **Unit tests**: Vitest with coverage
 4. **E2E tests**: Playwright (Chromium) against the preview server
+5. **Security headers** and **Smoke tests**: against the Cloudflare Pages deployment of the commit
 
 CodeQL scanning and Dependabot updates are also configured under [.github](.github).
