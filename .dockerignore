@@ -1,0 +1,4 @@
+# The dev container image (.devcontainer/Dockerfile) only needs these files
+*
+!.devcontainer
+!pnpm-lock.yaml

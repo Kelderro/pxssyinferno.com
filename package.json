@@ -5,7 +5,9 @@
   "scripts": {
     "dev:web": "pnpm --filter web dev",
     "dev:studio": "pnpm --filter studio dev",
-    "dev": "concurrently \"pnpm dev:web\" \"pnpm dev:studio\""
+    "dev": "concurrently \"pnpm dev:web\" \"pnpm dev:studio\"",
+    "build": "pnpm --filter web build && pnpm --filter studio build",
+    "check": "pnpm --filter studio lint && pnpm run build && pnpm --filter web test:unit && pnpm --filter web test:e2e --reporter=line"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

@@ -1,0 +1,79 @@
+{
+    "name": "pxssyinferno",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+
+    "features": {
+        "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+    },
+
+    // For the firewall. These must be runArgs: VS Code ignores "capAdd" with WSL containers (wslc).
+    "runArgs": ["--cap-add=NET_ADMIN", "--cap-add=NET_RAW"],
+
+    "mounts": [
+        // 1. High-speed volumes for node_modules, one per workspace package
+        "source=${localWorkspaceFolderBasename}-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
+        "source=${localWorkspaceFolderBasename}-web-node_modules,target=${containerWorkspaceFolder}/apps/web/node_modules,type=volume",
+        "source=${localWorkspaceFolderBasename}-studio-node_modules,target=${containerWorkspaceFolder}/apps/studio/node_modules,type=volume",
+        // 2. High-speed volume for the pnpm store. Not shared with other repositories, so nothing
+        // that runs here can change the packages that another container installs
+        "source=${localWorkspaceFolderBasename}-pnpm-store,target=/home/node/.local/share/pnpm/store,type=volume",
+        // 3. Claude Code and GitHub CLI logins and settings, so they survive a rebuild
+        "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume"
+    ],
+
+    "containerEnv": {
+        "CLAUDE_CONFIG_DIR": "/home/node/.claude",
+        "GH_CONFIG_DIR": "/home/node/.claude/gh",
+        // Claude Code is updated by rebuilding the container without cache
+        "DISABLE_AUTOUPDATER": "1",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "ASTRO_TELEMETRY_DISABLED": "1",
+        "WRANGLER_SEND_METRICS": "false",
+        "DO_NOT_TRACK": "1",
+        // Edits made in Windows are not noticed in the container without polling
+        "CHOKIDAR_USEPOLLING": "true",
+        "CHOKIDAR_INTERVAL": "1000",
+        // Public settings that the web build needs (README.md)
+        "PUBLIC_SANITY_PROJECT_ID": "whp8gyuq",
+        "PUBLIC_SANITY_DATASET": "production",
+        "PUBLIC_SANITY_API_VERSION": "2026-03-01"
+    },
+
+    // The firewall is up before any dependency is installed, and is set again on every start.
+    "onCreateCommand": "sudo /usr/local/sbin/container-init",
+    "postCreateCommand": "bash .devcontainer/post-create.sh",
+    "postStartCommand": "sudo /usr/local/sbin/container-init",
+    "waitFor": "postStartCommand",
+
+    "forwardPorts": [4322, 3333],
+
+    "portsAttributes": {
+        "4322": {
+            "label": "Web (Astro)",
+            "onAutoForward": "notify"
+        },
+        "3333": {
+            "label": "Studio (Sanity)",
+            "onAutoForward": "notify"
+        }
+    },
+
+    "remoteUser": "node",
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "astro-build.astro-vscode", // Official Astro support
+                "dbaeumer.vscode-eslint" // Linting
+            ],
+            "settings": {
+                // Don't hand VS Code's GitHub login to Git in the container
+                "git.terminalAuthentication": false,
+                "github.gitAuthentication": false
+            }
+        }
+    }
+}
