@@ -9,12 +9,18 @@
     "build": "pnpm --filter web build && pnpm --filter studio build",
     "check": "pnpm run format:check && pnpm --filter studio lint && pnpm run build && pnpm --filter web test:unit && pnpm --filter web test:e2e --reporter=line",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepare": "husky"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
   },
   "engines": {
     "node": ">=24.0.0"
