@@ -1,8 +1,11 @@
-# Security headers for every response served by Cloudflare Pages
-# (https://developers.cloudflare.com/pages/configuration/headers/): pages,
-# assets and the /api/* functions. Versioned and reviewed like code instead of
-# configured in the Cloudflare dashboard. CI compares the headers of each
-# preview deployment with this file (scripts/check-security-headers.mjs).
+# Security headers for the pages and assets served by Cloudflare Pages
+# (https://developers.cloudflare.com/pages/configuration/headers/). Versioned
+# and reviewed like code instead of configured in the Cloudflare dashboard. CI
+# compares the headers of each preview deployment with this file
+# (scripts/check-security-headers.mjs).
+#
+# Cloudflare doesn't apply this file to the /api/* functions. They send the same
+# headers from server/security-headers.js: change both together.
 #
 # Content-Security-Policy: the script-src and style-src hashes differ per page,
 # so Astro emits that policy as a <meta> tag in every page (security.csp in
