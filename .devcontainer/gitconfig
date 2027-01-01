@@ -1,0 +1,12 @@
+[user]
+	name = Rob op den Kelder
+	email = dev@kelderro.nl
+# GitHub is only reachable over HTTPS, with the token given to `gh auth login`.
+[credential "https://github.com"]
+	helper = !gh auth git-credential
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+	insteadOf = ssh://git@github.com/
+# The repository is on the Windows disk, so its files don't belong to the node user.
+[safe]
+	directory = /workspaces/*

@@ -24,7 +24,9 @@ This is a [pnpm](https://pnpm.io) workspace with two apps:
 │   └── studio/                 # Sanity Studio (content editing)
 │       ├── schemaTypes/        # product, about, faq, terms
 │       └── scripts/            # One-off content maintenance scripts
+├── .devcontainer/              # Closed dev container with Claude Code
 ├── .github/workflows/          # CI (build, unit, e2e) and CodeQL
+├── docs/adr/                   # Decisions behind the setup
 └── pnpm-workspace.yaml
 ```
 
@@ -62,6 +64,25 @@ pnpm dev
 | Web    | `pnpm dev:web`    | <http://localhost:4322>                    |
 | Studio | `pnpm dev:studio` | <http://localhost:3333> (Sanity's default) |
 
+### With the dev container
+
+1. With WSL containers (`wslc`, WSL 3.0.5 or later) instead of Docker, set `dev.containers.dockerPath` to `wslc` in the VS Code user settings.
+2. Open the repository in VS Code and choose _Reopen in Container_. This installs the dependencies and builds both apps. It needs no `.env`.
+3. Run `pnpm dev`.
+
+The container has [Claude Code](https://code.claude.com/docs) and a firewall. [ADR 0001](docs/adr/0001-run-claude-code-in-a-closed-dev-container.md) describes what it protects and what not.
+
+- **With permission prompts:** run `claude` in a terminal in VS Code. Log in the first time.
+- **Without permission prompts:** close VS Code and move `apps/web/.dev.vars` out of the repository if you have one, then run this in PowerShell 7 on Windows:
+
+  ```powershell
+  ./scripts/claude-unattended.ps1
+  ```
+
+- **Access to GitHub**, if Claude should push: create a fine-grained token for only this repository, with read and write access to contents and pull requests, and give it to `gh auth login` in the container.
+- **Update Claude Code:** run _Dev Containers: Rebuild Container Without Cache_.
+- **Blocked host:** add it to `.devcontainer/container-init.sh` and rebuild.
+
 ### Testing the API functions locally
 
 `astro dev` does not run the Pages Functions in `apps/web/functions`. To try checkout and the forms locally, copy [apps/web/.dev.vars.example](apps/web/.dev.vars.example) to `apps/web/.dev.vars`, fill in your Stripe test key and Resend settings, then build and serve with Wrangler from `apps/web`:
@@ -81,6 +102,7 @@ Run from the repository root:
 | Command                                    | Description                         |
 | ------------------------------------------ | ----------------------------------- |
 | `pnpm dev`                                 | Run web and studio together         |
+| `pnpm run check`                           | Lint, build both apps and run all tests, headless |
 | `pnpm --filter web build`                  | Build the storefront to `apps/web/dist` |
 | `pnpm --filter web preview`                | Preview the production build        |
 | `pnpm --filter web test:unit`              | Run Vitest unit tests               |
@@ -88,7 +110,7 @@ Run from the repository root:
 | `pnpm --filter studio build`               | Build the Sanity Studio             |
 | `pnpm --filter studio deploy`              | Deploy the Sanity Studio            |
 
-The end-to-end tests expect a running server. Install a browser once with `pnpm --filter web exec playwright install chromium`, then build and start `pnpm --filter web preview --port 4322` before running them.
+The end-to-end tests run against the last build: run `pnpm --filter web build` first. They start the preview server on port 4322, or use the server that already runs there. Outside the dev container, install a browser once with `pnpm --filter web exec playwright install chromium`.
 
 ## API endpoints
 

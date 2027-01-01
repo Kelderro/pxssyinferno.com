@@ -8,10 +8,17 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    // Preview server is started by the CI workflow before Playwright runs.
     baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:4322',
     trace: 'on-first-retry',
   },
+  // CI starts the preview server itself and sets PLAYWRIGHT_BASE_URL.
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : {
+        command: 'pnpm preview --port 4322',
+        url: 'http://localhost:4322',
+        reuseExistingServer: true,
+      },
   projects: [
     {
       name: 'chromium',
