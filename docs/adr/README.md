@@ -7,3 +7,4 @@ Each record has the context, the decision, its consequences and the alternatives
 | #                                                         | Decision                                  | Status   |
 | --------------------------------------------------------- | ----------------------------------------- | -------- |
 | [0001](0001-run-claude-code-in-a-closed-dev-container.md) | Run Claude Code in a closed dev container | Accepted |
+| [0002](0002-pin-github-actions-to-commit-shas.md)         | Pin GitHub Actions to commit SHAs         | Accepted |
