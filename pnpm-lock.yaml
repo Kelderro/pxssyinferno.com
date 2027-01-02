@@ -231,7 +231,7 @@ importers:
         version: 3.7.8
       '@portabletext/astro':
         specifier: ^0.2.0
-        version: 0.2.0(astro@7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 0.2.0(astro@7.5.5(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@sanity/client':
         specifier: ^8.18.0
         version: 8.18.0(vitest@5.1.2)
@@ -242,8 +242,8 @@ importers:
         specifier: ^4.3.4
         version: 4.3.5(vite@8.4.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       astro:
-        specifier: ^7.5.4
-        version: 7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+        specifier: ^7.5.5
+        version: 7.5.5(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       tailwindcss:
         specifier: ^4.3.4
         version: 4.3.5
@@ -455,8 +455,8 @@ packages:
     resolution: {integrity: sha512-jMrUEpFDarDO1KWPvVc9eSa8DSfwBlwEOHwX+8zvZQpiqXRGDxFnOXHsYqV6DP7w+0qIgTr98gS1GdQlm8ypWg==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/runtime@0.1.6':
-    resolution: {integrity: sha512-2dSMqpnu3/M7bNoPtl+JsZFmPduGdjD15FGOJ7q3P/biFbTWQdhyri1UjZtsyYr/uICptB4Cwzgrwbgd6SRkDg==}
+  '@astrojs/runtime@0.1.7':
+    resolution: {integrity: sha512-soDcf4W4YUNhbH1v5KnDvIacVBVWOI1hfnsKxUhdVlD6Nq+JepvVJg4AYp4Yfj9Re49UtWQcIl3lTEPzWfJa2Q==}
 
   '@astrojs/sitemap@3.7.8':
     resolution: {integrity: sha512-lr8eMIai3zuuLKhDMFsiCyw7TzE4yZnoVD75Y8rXRCADeRepu+vVYFHCjFWLy0W2CYHoGALjgHHANCme/9QU0A==}
@@ -2305,13 +2305,6 @@ packages:
   '@mux/playback-core@0.36.1':
     resolution: {integrity: sha512-bZbjGBC5SlCLUTpebhKgtE4uEMnErn4TMOJYmcACQlfx5cXnQ3PFiWdeMOlmm43Az5tdkBqzkiDhPastM9NHRQ==}
 
-  '@napi-rs/wasm-runtime@1.2.7':
-    resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
-    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
-    peerDependencies:
-      '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
-      '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
-
   '@napi-rs/wasm-runtime@1.3.1':
     resolution: {integrity: sha512-HwDMQm8QfcE7bkg1ufyYB6N+cQ6weleHcU7WDwqviUmO5NLdxQCVd+TSXuLuor5moiGiH74mYsJUNhyI21wjzQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
@@ -3629,9 +3622,6 @@ packages:
   '@tanstack/virtual-core@3.21.0':
     resolution: {integrity: sha512-O0MrvjOIoDo3tyRhYiMlIb0h1eOlHvpf6olbS61ZsXUOJXNrujJ+1/1psQa53nDPubfohlpvZ3disn4KyR7Wjg==}
 
-  '@tybys/wasm-util@0.10.4':
-    resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
-
   '@tybys/wasm-util@0.11.3':
     resolution: {integrity: sha512-XH2aTATkLWMdOSvCl33Ntplqo75WQThGtsY1Qo7Fw7tMVh4HimC06fVYlZnErRZbBUNvmK5caxo3CZJxyHTsiQ==}
 
@@ -3936,8 +3926,8 @@ packages:
   ast-v8-to-istanbul@1.0.8:
     resolution: {integrity: sha512-lPdpagk13ANXV+HClJEpCZM7kUsl5XcvgqKzZhaj6Ve1ZFICcY2sGhAN1n1vT0tML6EclT7bfVgTxqL57Gkpow==}
 
-  astro@7.5.4:
-    resolution: {integrity: sha512-q+je61ewsDfRQDfDWuK2SUetcvRPvmu93o8w89wuk7NePVxePsj9bthwViUsTmeLIdJ3rtBiPu8sAPdx/fGdaw==}
+  astro@7.5.5:
+    resolution: {integrity: sha512-vPxGQhnruSR17WgLkh49xVuyiJsj6FIhF/QYocqws2H4yK1I5td9LVAUOeVPORxXkw7s4qtsnzr9n7IXk6vgsw==}
     engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=7.1.0'}
     hasBin: true
     peerDependencies:
@@ -7246,7 +7236,7 @@ snapshots:
     dependencies:
       prismjs: 1.30.0
 
-  '@astrojs/runtime@0.1.6':
+  '@astrojs/runtime@0.1.7':
     dependencies:
       '@oslojs/encoding': 1.1.0
       clsx: 2.1.1
@@ -7267,7 +7257,7 @@ snapshots:
     dependencies:
       '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.72.0)
       '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/runtime': 0.1.7
       common-ancestor-path: 2.0.0
       devalue: 6.0.4
       magic-string: 1.4.5
@@ -8226,7 +8216,7 @@ snapshots:
     dependencies:
       '@emnapi/core': 1.11.1
       '@emnapi/runtime': 1.11.1
-      '@napi-rs/wasm-runtime': 1.2.7(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)
+      '@napi-rs/wasm-runtime': 1.3.1(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)
     optional: true
 
   '@bruits/satteri-win32-arm64-msvc@0.11.7':
@@ -9284,11 +9274,11 @@ snapshots:
       hls.js: 1.7.3
       mux-embed: 5.18.2
 
-  '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)':
+  '@napi-rs/wasm-runtime@1.3.1(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)':
     dependencies:
       '@emnapi/core': 1.11.1
       '@emnapi/runtime': 1.11.1
-      '@tybys/wasm-util': 0.10.4
+      '@tybys/wasm-util': 0.11.3
     optional: true
 
   '@napi-rs/wasm-runtime@1.3.1(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)':
@@ -9468,11 +9458,11 @@ snapshots:
       '@pnpm/network.ca-file': 1.0.2
       config-chain: 1.1.13
 
-  '@portabletext/astro@0.2.0(astro@7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@portabletext/astro@0.2.0(astro@7.5.5(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@portabletext/toolkit': 6.0.0
       '@portabletext/types': 4.0.2
-      astro: 7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      astro: 7.5.5(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   '@portabletext/editor@8.3.0(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
@@ -10884,11 +10874,6 @@ snapshots:
 
   '@tanstack/virtual-core@3.21.0': {}
 
-  '@tybys/wasm-util@0.10.4':
-    dependencies:
-      tslib: 2.8.1
-    optional: true
-
   '@tybys/wasm-util@0.11.3':
     optional: true
 
@@ -11209,12 +11194,12 @@ snapshots:
       estree-walker: 3.0.3
       js-tokens: 10.0.0
 
-  astro@7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
+  astro@7.5.5(@types/node@26.6.6)(@typescript-eslint/types@8.72.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.72.0)
       '@astrojs/internal-helpers': 0.14.1
       '@astrojs/markdown-satteri': 0.5.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/runtime': 0.1.7
       '@astrojs/telemetry': 3.4.2
       '@astrojs/vite-plugin-astro': 0.1.9(@typescript-eslint/types@8.72.0)(vite@8.4.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
